@@ -1,0 +1,30 @@
+{
+  "appId": "br.com.thebagroom.app",
+  "appName": "The Bag Room",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.thebagroom.com.br",
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "thebagroom.com.br",
+      "*.thebagroom.com.br",
+      "*.mercadopago.com.br",
+      "*.mercadopago.com",
+      "*.mercadolivre.com.br",
+      "*.mercadolibre.com"
+    ]
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#fffefa",
+    "appendUserAgent": "TheBagRoomApp"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1500,
+      "launchAutoHide": true,
+      "backgroundColor": "#000000",
+      "showSpinner": false
+    }
+  }
+}
