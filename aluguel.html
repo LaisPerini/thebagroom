@@ -1259,7 +1259,7 @@ body {
   }
 }
 </style>
-  <link rel="stylesheet" href="/luxury-refresh.css?v=20261129-3">
+  <link rel="stylesheet" href="/luxury-refresh.css?v=20261129-4">
   <style>:where(h1.tbr-title){font-size:1.5em;margin-block:.83em;font-weight:bold;}
 
     /* Hierarquia dos cards: a marca é o título principal. */
@@ -1989,6 +1989,38 @@ document.querySelectorAll('input[type=checkbox]').forEach(input=>{
   setTimeout(filtrar, 1500);
 })();
 
+// Catálogo aberto pelo menu (maison ou busca): vai direto às bolsas, com título e contagem
+(function(){
+  const q = new URLSearchParams(location.search);
+  const marca = (q.get('marca') || '').trim();
+  const busca = (q.get('busca') || '').trim();
+  if (!marca && !busca) return;
+  document.body.classList.add('tbr-filtrado');
+  const st = document.createElement('style');
+  st.textContent = 'body.tbr-filtrado .rental-hero,body.tbr-filtrado .tbr-busca-aviso{display:none!important}'
+    + '.tbr-filtro-topo{width:var(--tbr-page,90vw);margin:0 auto;padding:clamp(96px,14vw,150px) 0 26px;text-align:center}'
+    + '.tbr-filtro-topo span{display:block;font:600 10px/1 Inter,Arial,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#7a7268}'
+    + '.tbr-filtro-topo h1{margin:14px 0 12px!important;font:400 clamp(38px,9vw,64px)/1.05 "DM Serif Display",Georgia,serif!important;letter-spacing:0!important;text-transform:none!important;color:#11100f}'
+    + '.tbr-filtro-topo p{margin:0;font:400 13px/1.5 Inter,Arial,sans-serif;color:#57534d}'
+    + '.tbr-filtro-topo a{margin-left:12px;padding-bottom:3px;border-bottom:1px solid currentColor;color:#11100f;text-decoration:none;font-weight:600;font-size:11px;letter-spacing:.18em;text-transform:uppercase}';
+  document.head.appendChild(st);
+  const caixa = document.querySelector('.filtro-marca:checked');
+  const topo = document.createElement('div');
+  topo.className = 'tbr-filtro-topo';
+  topo.innerHTML = '<span></span><h1></h1><p><b></b><a href="/aluguel.html">Ver todas</a></p>';
+  topo.querySelector('span').textContent = busca ? 'Resultado da busca' : 'Maison';
+  topo.querySelector('h1').textContent = busca ? '“' + busca + '”' : (caixa ? caixa.value : marca);
+  const barra = document.getElementById('catalogo-bolsas') || document.querySelector('.grid');
+  if (barra) barra.parentNode.insertBefore(topo, barra);
+  const contar = () => {
+    const n = [...document.querySelectorAll('.grid .card')].filter(c => !c.classList.contains('oculto') && !c.classList.contains('fora-da-busca')).length;
+    topo.querySelector('b').textContent = n ? n + (n === 1 ? ' bolsa disponível' : ' bolsas disponíveis') : 'Nenhuma bolsa no momento';
+  };
+  contar();
+  setTimeout(contar, 1600);
+  window.scrollTo(0, 0);
+})();
+
 function aplicarFiltros(){
 
   const marcasSelecionadas = Array.from(
@@ -2295,6 +2327,6 @@ window.addEventListener('load', prepararCatalogo);
 
   <script src="/luxury-refresh.js?v=20261129-2"></script>
   <script src="/bag-fields.js?v=20261111-1"></script>
-  <script src="/vitrine.js?v=20261110-7"></script>
+  <script src="/vitrine.js?v=20261129-1"></script>
 </body>
 </html>

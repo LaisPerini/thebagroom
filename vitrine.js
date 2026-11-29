@@ -51,6 +51,7 @@ body.tbr-catalog .grid .card .tag{right:auto!important}
   body.tbr-catalog .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:26px 8px!important;padding:24px 8px 70px!important}
   body.tbr-grade-1.tbr-catalog .grid{grid-template-columns:minmax(0,1fr)!important;gap:40px!important;padding:24px 0 70px!important}
   body.tbr-catalog .grid .card{display:block!important;min-height:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;overflow:visible!important;padding:0!important}
+  body.tbr-catalog .grid .card.oculto,body.tbr-catalog .grid .card.fora-da-busca{display:none!important}
   body.tbr-catalog .grid .card .img-box{width:100%!important;height:auto!important;min-height:0!important;aspect-ratio:4/5!important}
   body.tbr-catalog .grid .card .img-box img{min-height:0!important;padding:0!important;object-fit:cover!important}
   body.tbr-catalog .grid .card .nome{margin:12px 0 0!important;padding:0 6px!important;min-height:0!important;text-align:left!important;align-items:flex-start!important}

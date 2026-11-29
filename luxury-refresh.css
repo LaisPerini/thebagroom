@@ -1531,3 +1531,17 @@ body .tbr-drawer .tbr-dr-chips a { padding: 9px 15px !important; font-size: 11px
 body .tbr-drawer .tbr-drawer-secondary { margin-top: clamp(14px, 2.6dvh, 26px); }
 body .tbr-drawer .tbr-drawer-secondary a { padding: clamp(10px, 1.8dvh, 16px) 4px !important; }
 body .tbr-drawer .tbr-drawer-address { padding-top: clamp(12px, 2dvh, 24px); }
+
+/* Menu: links em negrito e atalhos num bloco cinza claro (como o da Chanel) */
+body .tbr-drawer .tbr-drawer-primary a { font-weight: 700 !important; }
+body .tbr-drawer .tbr-drawer-primary a[aria-current='page'] span { font-weight: 700; }
+body .tbr-drawer .tbr-drawer-secondary {
+  margin-left: -24px;
+  margin-right: -24px;
+  padding: 4px 12px;
+  border: 0 !important;
+  background: #f2f1ef;
+}
+body .tbr-drawer .tbr-drawer-secondary a { font-weight: 600 !important; }
+body .tbr-drawer .tbr-drawer-secondary a + a { border-left: 1px solid rgba(17, 16, 15, .08) !important; }
+body .tbr-drawer .tbr-drawer-secondary a:active { background: #e8e6e2 !important; }
