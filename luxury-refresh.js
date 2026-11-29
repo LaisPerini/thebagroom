@@ -132,15 +132,21 @@
       const inner = mobileMenu.querySelector('.menu-mobile-inner');
       if (inner) {
         const primary = [['/index.html', 'Início'], ...NAV];
+        const SETA = '<svg class="tbr-dr-arrow" width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>';
+        const MAISONS = [['Chanel', 'Chanel'], ['Dior', 'Dior'], ['Hermès', 'Herm%C3%A8s'], ['Gucci', 'Gucci'], ['Bvlgari', 'Bvlgari'], ['Fendi', 'Fendi'], ['Dolce & Gabbana', 'Dolce%20Gabbana'], ['Kate Spade', 'Kate%20Spade']];
+        const ICON_WA = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+        const ICON_IG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor"/></svg>';
         inner.innerHTML =
           '<p class="tbr-drawer-brand">THE BAG ROOM</p>' +
-          '<div class="tbr-drawer-primary">' + primary.map(([href, label], i) => `<a href="${href}" style="--i:${i}">${label}</a>`).join('') + '</div>' +
-          '<div class="tbr-drawer-secondary">' +
-            `<a href="/minha-conta.html">Minha conta</a>` +
-            `<a href="${WHATSAPP}" target="_blank" rel="noopener">Falar com a curadoria</a>` +
-            '<a href="https://instagram.com/thebagroom.br" target="_blank" rel="noopener">Instagram</a>' +
+          '<form class="tbr-dr-search" action="/aluguel.html" method="get" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.3"/></svg><input name="busca" type="search" placeholder="Pesquisar bolsas" aria-label="Pesquisar bolsas" autocomplete="off"></form>' +
+          '<div class="tbr-drawer-primary">' + primary.map(([href, label], i) => `<a href="${href}" style="--i:${i}"><span>${label}</span>${SETA}</a>`).join('') + '</div>' +
+          '<div class="tbr-dr-maisons" style="--i:' + primary.length + '"><p>Maisons</p><div class="tbr-dr-chips">' + MAISONS.map(([nome, q]) => `<a href="/aluguel.html?marca=${q}">${nome}</a>`).join('') + '</div></div>' +
+          '<div class="tbr-drawer-secondary" style="--i:' + (primary.length + 1) + '">' +
+            `<a href="/minha-conta.html">${ICON_USER}<span>Conta</span></a>` +
+            `<a href="${WHATSAPP}" target="_blank" rel="noopener">${ICON_WA}<span>Curadoria</span></a>` +
+            `<a href="https://instagram.com/thebagroom.br" target="_blank" rel="noopener">${ICON_IG}<span>Instagram</span></a>` +
           '</div>' +
-          '<p class="tbr-drawer-address">Av. Ana Costa, 471 · Gonzaga · Santos</p>';
+          '<p class="tbr-drawer-address">Enviamos para todo o Brasil</p>';
       }
     }
 

@@ -1340,3 +1340,169 @@ body.tbr-product .tbr-caution button { min-width: 24px !important; min-height: 2
   }
   body.tbr-product .tbr-photo-count span { position: absolute; left: 18px; top: 0; }
 }
+
+/* ===================================================================
+   Menu do celular — versão maison (29/11/2026)
+   Cortina que desce, busca, links com fio e seta, maisons e atalhos.
+   =================================================================== */
+body .menu-mobile.tbr-drawer {
+  background: #fffefa !important;
+  opacity: 1 !important;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path .6s cubic-bezier(.7, 0, .2, 1), visibility 0s linear .6s !important;
+}
+body .menu-mobile.tbr-drawer.open {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path .6s cubic-bezier(.7, 0, .2, 1), visibility 0s !important;
+}
+body .tbr-drawer .menu-mobile-inner {
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 84px 24px calc(28px + env(safe-area-inset-bottom)) !important;
+}
+body .tbr-drawer .close-menu { top: 8px !important; left: 14px !important; }
+body .tbr-drawer .tbr-drawer-brand { top: 30px; font-size: 19px; letter-spacing: .24em; }
+
+/* Entrada em sequência de tudo o que está no menu */
+body .tbr-drawer .tbr-dr-search,
+body .tbr-drawer .tbr-dr-maisons,
+body .tbr-drawer .tbr-drawer-secondary,
+body .tbr-drawer .tbr-drawer-address {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity .5s ease, transform .6s cubic-bezier(.2, .7, .2, 1);
+}
+body .tbr-drawer.open .tbr-dr-search,
+body .tbr-drawer.open .tbr-dr-maisons,
+body .tbr-drawer.open .tbr-drawer-secondary,
+body .tbr-drawer.open .tbr-drawer-address {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(.05s * var(--i, 0) + .3s);
+}
+body .tbr-drawer.open .tbr-dr-search { transition-delay: .25s; }
+body .tbr-drawer.open .tbr-drawer-address { transition-delay: .8s; }
+
+/* Busca */
+body .tbr-drawer .tbr-dr-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--tbr-ink);
+}
+body .tbr-drawer .tbr-dr-search svg { width: 18px; height: 18px; flex: 0 0 auto; }
+body .menu-mobile.tbr-drawer .tbr-dr-search input[type='search'],
+body .menu-mobile.tbr-drawer .tbr-dr-search input[type='search']:focus {
+  flex: 1;
+  min-width: 0;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--tbr-ink) !important;
+  font: 400 15px/1.4 var(--tbr-sans) !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+body .tbr-drawer .tbr-dr-search input::placeholder { color: var(--tbr-muted); }
+body .tbr-drawer .tbr-dr-search input::-webkit-search-cancel-button { display: none; }
+
+/* Links principais: fio fino entre eles e seta que desliza */
+body .tbr-drawer .tbr-drawer-primary { gap: 0; }
+body .tbr-drawer .tbr-drawer-primary a {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0 !important;
+  border-bottom: 1px solid rgba(17, 16, 15, .09) !important;
+  font-size: 27px !important;
+  line-height: 1.1 !important;
+}
+body .tbr-drawer .tbr-drawer-primary a .tbr-dr-arrow {
+  flex: 0 0 auto;
+  opacity: .35;
+  transform: translateX(-6px);
+  transition: transform .4s cubic-bezier(.2, .7, .2, 1), opacity .3s;
+}
+body .tbr-drawer .tbr-drawer-primary a:active .tbr-dr-arrow,
+body .tbr-drawer .tbr-drawer-primary a:hover .tbr-dr-arrow { opacity: 1; transform: none; }
+body .tbr-drawer .tbr-drawer-primary a[aria-current='page'] { opacity: 1 !important; }
+body .tbr-drawer .tbr-drawer-primary a[aria-current='page'] span { font-style: italic; }
+body .tbr-drawer .tbr-drawer-primary a[aria-current='page']::before {
+  content: '';
+  order: 2;
+  width: 5px;
+  height: 5px;
+  margin: 0 14px 0 auto;
+  border-radius: 50%;
+  background: var(--gold, #a8824b);
+}
+body .tbr-drawer .tbr-drawer-primary a[aria-current='page'] .tbr-dr-arrow { order: 3; margin-left: 0; }
+body .tbr-drawer .tbr-drawer-primary:hover a { color: var(--tbr-ink) !important; }
+
+/* Maisons em pílulas de arrastar */
+body .tbr-drawer .tbr-dr-maisons { margin-top: 30px; }
+body .tbr-drawer .tbr-dr-maisons p,
+body .tbr-drawer .tbr-drawer-address {
+  margin: 0 0 14px;
+  font: 600 10px/1 var(--tbr-sans);
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--tbr-muted);
+}
+body .tbr-drawer .tbr-dr-chips {
+  display: flex;
+  gap: 8px;
+  margin: 0 -24px;
+  padding: 0 24px 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+body .tbr-drawer .tbr-dr-chips::-webkit-scrollbar { display: none; }
+body .tbr-drawer .tbr-dr-chips a {
+  flex: 0 0 auto;
+  padding: 11px 18px !important;
+  border: 1px solid rgba(17, 16, 15, .18) !important;
+  border-radius: 999px;
+  font: 500 12px/1 var(--tbr-sans) !important;
+  letter-spacing: .04em !important;
+  white-space: nowrap;
+  transition: background .25s, color .25s, border-color .25s;
+}
+body .tbr-drawer .tbr-dr-chips a:active,
+body .tbr-drawer .tbr-dr-chips a:hover { background: var(--tbr-ink) !important; color: #fff !important; border-color: var(--tbr-ink) !important; }
+
+/* Atalhos: conta, curadoria e Instagram lado a lado */
+body .tbr-drawer .tbr-drawer-secondary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 30px;
+  padding-top: 0;
+  border-top: 1px solid rgba(17, 16, 15, .09);
+  border-bottom: 1px solid rgba(17, 16, 15, .09);
+}
+body .tbr-drawer .tbr-drawer-secondary a {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  padding: 18px 4px !important;
+  font: 500 10px/1.2 var(--tbr-sans) !important;
+  letter-spacing: .16em !important;
+  text-transform: uppercase !important;
+}
+body .tbr-drawer .tbr-drawer-secondary a + a { border-left: 1px solid rgba(17, 16, 15, .09) !important; }
+body .tbr-drawer .tbr-drawer-secondary svg { width: 19px; height: 19px; }
+body .tbr-drawer .tbr-drawer-address { margin: auto 0 0; padding-top: 28px; text-align: center; font-weight: 500; letter-spacing: .18em; }
+
+@media (prefers-reduced-motion: reduce) {
+  body .menu-mobile.tbr-drawer, body .menu-mobile.tbr-drawer.open { transition: none !important; }
+  body .tbr-drawer .tbr-dr-search, body .tbr-drawer .tbr-dr-maisons, body .tbr-drawer .tbr-drawer-secondary, body .tbr-drawer .tbr-drawer-address { opacity: 1; transform: none; transition: none; }
+}
