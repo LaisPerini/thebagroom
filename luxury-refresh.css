@@ -1506,3 +1506,28 @@ body .tbr-drawer .tbr-drawer-address { margin: auto 0 0; padding-top: 28px; text
   body .menu-mobile.tbr-drawer, body .menu-mobile.tbr-drawer.open { transition: none !important; }
   body .tbr-drawer .tbr-dr-search, body .tbr-drawer .tbr-dr-maisons, body .tbr-drawer .tbr-drawer-secondary, body .tbr-drawer .tbr-drawer-address { opacity: 1; transform: none; transition: none; }
 }
+
+/* Menu do celular cabendo numa tela só (29/11/2026) */
+body .tbr-drawer .menu-mobile-inner {
+  min-height: 100dvh;
+  padding-top: clamp(68px, 9dvh, 84px) !important;
+  padding-bottom: calc(clamp(14px, 2.5dvh, 28px) + env(safe-area-inset-bottom)) !important;
+}
+body .tbr-drawer .tbr-dr-search { margin-bottom: clamp(4px, 1dvh, 12px); padding-bottom: clamp(8px, 1.3dvh, 12px); }
+body .tbr-drawer .tbr-drawer-primary a {
+  padding: clamp(10px, 1.75dvh, 15px) 0 !important;
+  font-family: var(--tbr-sans) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: .2em !important;
+  text-transform: uppercase !important;
+  line-height: 1.2 !important;
+}
+body .tbr-drawer .tbr-drawer-primary a[aria-current='page'] span { font-style: normal; font-weight: 600; }
+body .tbr-drawer .tbr-drawer-primary a .tbr-dr-arrow { width: 15px; }
+body .tbr-drawer .tbr-dr-maisons { margin-top: clamp(14px, 2.6dvh, 26px); }
+body .tbr-drawer .tbr-dr-maisons p { margin-bottom: 10px; }
+body .tbr-drawer .tbr-dr-chips a { padding: 9px 15px !important; font-size: 11px !important; }
+body .tbr-drawer .tbr-drawer-secondary { margin-top: clamp(14px, 2.6dvh, 26px); }
+body .tbr-drawer .tbr-drawer-secondary a { padding: clamp(10px, 1.8dvh, 16px) 4px !important; }
+body .tbr-drawer .tbr-drawer-address { padding-top: clamp(12px, 2dvh, 24px); }
