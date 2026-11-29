@@ -52,7 +52,55 @@
     if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) tocar(); })).observe(v);
   }
 
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Título da abertura sobe palavra por palavra
+  function tituloAbertura() {
+    const h = document.querySelector('.tbr-m-hero-text h1');
+    if (!h || calmo || h.dataset.tbrSplit) return;
+    h.dataset.tbrSplit = '1';
+    h.setAttribute('aria-label', h.textContent.trim());
+    const palavras = h.textContent.trim().split(/\s+/);
+    h.innerHTML = palavras.map((p, i) => `<span class="tbr-hw" aria-hidden="true"><span style="--i:${i}">${p}</span></span>`).join(' ');
+  }
+
+  // Ao rolar: o texto da abertura sobe e some, o vídeo desce mais devagar (profundidade)
+  function profundidade() {
+    if (calmo) return;
+    const hero = document.querySelector('.hero');
+    const texto = document.querySelector('.tbr-m-hero-text');
+    const showroom = document.querySelector('.tbr-m-showroom-img img');
+    const video = document.querySelector('.hero-video');
+    let pedido = false;
+    const mover = () => {
+      pedido = false;
+      const y = scrollY, h = hero ? hero.offsetHeight : innerHeight;
+      if (y <= h) {
+        if (texto) { texto.style.setProperty('--tbr-hy', (-y * 0.22) + 'px'); texto.style.setProperty('--tbr-ho', Math.max(0, 1 - y / (h * 0.55)).toFixed(3)); }
+        if (video) video.style.setProperty('--tbr-vy', (y * 0.32) + 'px');
+      }
+      if (showroom) {
+        const r = showroom.parentElement.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < innerHeight) showroom.style.setProperty('--tbr-py', ((r.top + r.height / 2 - innerHeight / 2) * -0.08).toFixed(1) + 'px');
+      }
+    };
+    addEventListener('scroll', () => { if (!pedido) { pedido = true; requestAnimationFrame(mover); } }, { passive: true });
+    mover();
+  }
+
+  // Cards de bolsas: no celular, alternam para o segundo ângulo quando estão na tela
+  function cardsVivos() {
+    const cards = document.querySelectorAll('.tbr-m-card');
+    cards.forEach((c, i) => c.style.setProperty('--tbr-ad', (1.2 + i * 0.9) + 's'));
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('tbr-live', e.isIntersecting)), { threshold: 0.6 });
+    cards.forEach((c) => io.observe(c));
+  }
+
   function iniciar() {
+    tituloAbertura();
+    profundidade();
+    cardsVivos();
     videoAbertura();
     cabecalho();
     document.querySelectorAll('[data-carousel-nav]').forEach(carrossel);

@@ -1,0 +1,165 @@
+/* ===== The Bag Room — movimento e toque (todas as páginas) =====
+   Pequenos detalhes que dão ao site a sensação de app de maison:
+   troca de página suave, cabeçalho que se recolhe ao rolar no celular,
+   resposta ao toque, barra de progresso nos carrosséis e galeria em tela cheia. */
+
+/* --- Troca de página com fade (Chrome, Safari 18.2+; nos outros não muda nada) --- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: tbrVtOut .26s ease both; }
+::view-transition-new(root) { animation: tbrVtIn .5s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes tbrVtOut { to { opacity: 0; } }
+@keyframes tbrVtIn { from { opacity: 0; transform: translateY(10px); } }
+
+/* --- Cabeçalho: some ao descer e volta ao subir (só no celular) --- */
+@media (max-width: 760px) {
+  body .site-header {
+    transition: transform .45s cubic-bezier(.2, .7, .2, 1), background .35s ease, border-color .35s ease, box-shadow .35s ease !important;
+    will-change: transform;
+  }
+  body.tbr-head-hide .site-header { transform: translateY(-105%) !important; }
+}
+
+/* --- Resposta ao toque: cards e botões "afundam" de leve --- */
+@media (hover: none) {
+  .tbr-m-card, .tbr-m-tile, .journal-card, .grid .card, .tbr-m-btn, .tbr-m-link, .tbr-m-hero-link {
+    transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tbr-m-card:active, .tbr-m-tile:active, .journal-card:active, .grid .card:active { transform: scale(.975); }
+  .tbr-m-btn:active, .tbr-m-link:active, .tbr-m-hero-link:active { transform: scale(.96); }
+}
+
+/* --- Barra de progresso dos carrosséis (no lugar de "1 de 3") --- */
+.tbr-progress { display: none; }
+@media (max-width: 760px) {
+  .tbr-progress {
+    display: block;
+    position: relative;
+    width: 38%;
+    height: 1px;
+    margin: 26px auto 0;
+    overflow: hidden;
+    background: rgba(17, 16, 15, .14);
+  }
+  .tbr-progress i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--tbr-pw, 30%);
+    background: var(--tbr-ink, #11100f);
+    transform: translateX(var(--tbr-px, 0%));
+    transition: transform .12s linear;
+  }
+}
+
+/* --- Galeria em tela cheia (página da bolsa) --- */
+.tbr-lb {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  background: #fffefa;
+  color: #11100f;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .35s ease, visibility 0s .35s;
+}
+.tbr-lb.open { opacity: 1; visibility: visible; transition: opacity .35s ease; }
+.tbr-lb-top {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 20px 16px;
+  font: 500 12px/1 Inter, Arial, sans-serif;
+  letter-spacing: .18em;
+  pointer-events: none;
+}
+.tbr-lb-top > * { pointer-events: auto; }
+.tbr-lb-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 10px 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 600 11px/1 Inter, Arial, sans-serif;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.tbr-lb-close:focus:not(:focus-visible) { outline: none; }
+.tbr-lb-track {
+  flex: 1;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.tbr-lb-track::-webkit-scrollbar { display: none; }
+.tbr-lb.zoomed .tbr-lb-close:focus:not(:focus-visible) { outline: none; }
+.tbr-lb-track { overflow: hidden; }
+.tbr-lb-slide {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  scroll-snap-align: center;
+  touch-action: pan-x;
+}
+.tbr-lb.zoomed .tbr-lb-slide { touch-action: none; }
+.tbr-lb-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transform-origin: 0 0;
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: transform .4s cubic-bezier(.2, .7, .2, 1);
+}
+.tbr-lb.zoomed .tbr-lb-slide img { cursor: grab; }
+.tbr-lb-slide img.tbr-dragging { transition: none; }
+.tbr-lb-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  text-align: center;
+  font: 500 10px/1 Inter, Arial, sans-serif;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #8a8279;
+  pointer-events: none;
+  transition: opacity .3s;
+}
+.tbr-lb.zoomed .tbr-lb-hint { opacity: 0; }
+.tbr-lb-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: 52px;
+  height: 52px;
+  margin-top: -26px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+.tbr-lb-arrow.prev { left: 16px; }
+.tbr-lb-arrow.next { right: 16px; }
+@media (hover: none) { .tbr-lb-arrow { display: none; } }
+body.tbr-lb-on { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  body .site-header, .tbr-lb, .tbr-lb-slide img { transition: none !important; }
+}

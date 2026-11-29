@@ -30,6 +30,20 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rotularCampos, { once: true });
   else rotularCampos();
 
+  /* ===== Movimento e toque (troca de página suave, cabeçalho que recolhe, galeria com zoom) ===== */
+  if (!/\/admin/.test(path)) {
+    if (!document.querySelector('link[href^="/tbr-motion.css"]')) {
+      const motionCss = document.createElement('link');
+      motionCss.rel = 'stylesheet';
+      motionCss.href = '/tbr-motion.css?v=20261129-1';
+      document.head.appendChild(motionCss);
+    }
+    const motion = document.createElement('script');
+    motion.src = '/tbr-motion.js?v=20261129-1';
+    motion.defer = true;
+    document.head.appendChild(motion);
+  }
+
   /* ===== Sacola (uma bolsa por vez) ===== */
   if (!/\/admin/.test(path)) {
     const sacola = document.createElement('script');

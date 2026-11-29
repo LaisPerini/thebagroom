@@ -114,7 +114,7 @@ body.tbr-home .tbr-m-services { display: grid; grid-template-columns: repeat(4, 
 /* Universo do Luxo (cards do Journal no estilo novo) */
 body.tbr-home .journal-carousel { width: var(--tbr-page) !important; margin: 0 auto !important; padding: 120px 0 0 !important; background: transparent !important; }
 body.tbr-home .journal-carousel-header { align-items: flex-end !important; margin-bottom: 40px !important; }
-body.tbr-home .journal-carousel-header span { font: 600 11px/1 var(--tbr-sans) !important; letter-spacing: .22em !important; text-transform: uppercase !important; color: var(--tbr-muted) !important; }
+body.tbr-home .journal-carousel-header > div > span { font: 600 11px/1 var(--tbr-sans) !important; letter-spacing: .22em !important; text-transform: uppercase !important; color: var(--tbr-muted) !important; }
 body.tbr-home .journal-carousel-header h2 { margin: 12px 0 0 !important; font: 400 34px/1.15 var(--tbr-serif) !important; letter-spacing: 0 !important; text-transform: none !important; text-align: left !important; }
 body.tbr-home .journal-intro { display: none !important; }
 body.tbr-home .journal-track { gap: 24px !important; }
@@ -175,3 +175,126 @@ body.tbr-home .journal-control:hover { background: transparent !important; opaci
 body .site-header .tbr-search input[type='search'] { height: auto !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; outline: none !important; box-shadow: none !important; background: transparent !important; color: inherit !important; -webkit-appearance: none; appearance: none; }
 body .site-header .tbr-search input[type='search']::-webkit-search-cancel-button { display: none; }
 body.tbr-home .tbr-m-card .week-price { padding: 0 !important; letter-spacing: 0 !important; }
+
+/* ===================================================================
+   Movimento da página inicial (29/11/2026)
+   =================================================================== */
+
+/* --- Abertura: vídeo entra com zoom lento, título sobe palavra por palavra --- */
+body.tbr-home .hero-video {
+  scale: 1.12;
+  translate: 0 var(--tbr-vy, 0px);
+  animation: tbrHeroZoom 2.8s cubic-bezier(.2, .7, .2, 1) .1s forwards;
+  will-change: scale, translate;
+}
+@keyframes tbrHeroZoom { to { scale: 1; } }
+body.tbr-home .hero-text.tbr-m-hero-text {
+  transform: translate(-50%, var(--tbr-hy, 0px)) !important;
+  opacity: var(--tbr-ho, 1);
+}
+body.tbr-home .tbr-m-hero-text h1:not([data-tbr-split]) { opacity: 0; animation: tbrHeroFade 1s ease 1.2s forwards; }
+.tbr-hw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+.tbr-hw > span { display: inline-block; transform: translateY(105%); animation: tbrHeroWord 1.1s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(.35s + var(--i, 0) * 90ms); }
+@keyframes tbrHeroWord { to { transform: none; } }
+body.tbr-home .tbr-m-hero-text p,
+body.tbr-home .tbr-m-hero-link { opacity: 0; animation: tbrHeroFade 1s ease forwards; }
+body.tbr-home .tbr-m-hero-text p { animation-delay: 1.05s; }
+body.tbr-home .tbr-m-hero-link { animation-delay: 1.3s; }
+@keyframes tbrHeroFade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* Fio animado convidando a rolar */
+.tbr-scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 2;
+  width: 1px;
+  height: 44px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .22);
+  opacity: 0;
+  animation: tbrHeroFade 1s ease 1.8s forwards;
+}
+.tbr-scroll-cue::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform: translateY(-100%);
+  animation: tbrCue 2.2s cubic-bezier(.6, 0, .3, 1) 2s infinite;
+}
+@keyframes tbrCue { 0% { transform: translateY(-100%); } 55% { transform: translateY(0); } 100% { transform: translateY(100%); } }
+
+/* --- Cards: segundo ângulo da bolsa --- */
+.tbr-m-img { position: relative; }
+.tbr-m-img .tbr-alt {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  transition: opacity .8s ease, transform .7s cubic-bezier(.2, .7, .2, 1);
+}
+.tbr-m-img .tbr-alt ~ img, .tbr-m-img img:first-child { transition: opacity .8s ease, transform .7s cubic-bezier(.2, .7, .2, 1); }
+@media (hover: hover) {
+  a:hover > .tbr-m-img .tbr-alt { opacity: 1; }
+  a:hover > .tbr-m-img img:first-child { opacity: 0; }
+}
+/* No celular as fotos alternam sozinhas quando o card está na tela */
+@media (hover: none) {
+  .tbr-m-card.tbr-live .tbr-alt { animation: tbrAltIn 7s ease-in-out infinite; animation-delay: var(--tbr-ad, 1.2s); }
+  .tbr-m-card.tbr-live .tbr-m-img img:first-child { animation: tbrAltOut 7s ease-in-out infinite; animation-delay: var(--tbr-ad, 1.2s); }
+}
+@keyframes tbrAltIn { 0%, 38% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes tbrAltOut { 0%, 38% { opacity: 1; } 50%, 88% { opacity: 0; } 100% { opacity: 1; } }
+
+/* --- Fotos com leve profundidade ao rolar --- */
+.tbr-m-showroom-img img { translate: 0 var(--tbr-py, 0px); }
+
+/* --- Celular: carrosséis de arrastar, cards grandes --- */
+@media (max-width: 760px) {
+  body.tbr-home .hero-text.tbr-m-hero-text { bottom: 76px !important; }
+  body.tbr-home .tbr-m-hero-text h1.tbr-title { font-size: 44px !important; line-height: 1.02 !important; }
+
+  /* Maisons: cards maiores e barra de progresso no lugar de "1 de 3" */
+  body.tbr-home .tbr-m-maisons { width: 100%; }
+  body.tbr-home .tbr-m-maisons .tbr-m-title { padding: 0 20px; }
+  .tbr-m-maison-track { grid-auto-columns: 46%; gap: 10px; padding: 0 20px; scroll-padding: 0 20px; }
+  .tbr-m-maisons .tbr-m-pager { display: none !important; }
+
+  /* Para alugar agora: carrossel de cards grandes */
+  body.tbr-home .tbr-m-products { width: 100%; }
+  body.tbr-home .tbr-m-products .tbr-m-title { padding: 0 20px; }
+  .tbr-m-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 76%;
+    gap: 12px;
+    padding: 0 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 20px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .tbr-m-grid::-webkit-scrollbar { display: none; }
+  .tbr-m-grid > * { scroll-snap-align: start; }
+  .tbr-m-grid .tbr-m-img { aspect-ratio: 4 / 5; }
+  .tbr-m-grid .tbr-m-img img { width: 84%; }
+  .tbr-m-card strong { margin-top: 16px; font: 400 20px/1.2 var(--tbr-serif); }
+  .tbr-m-color { margin-top: 6px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+  body.tbr-home .tbr-m-card .week-price { margin-top: 10px; font-size: 13px; }
+
+  /* Journal: sem setas, com barra de progresso */
+  body.tbr-home .journal-controls { display: none !important; }
+
+  /* Mais respiro entre as seções */
+  body.tbr-home .tbr-m-section { padding-top: 96px; }
+  body.tbr-home .journal-carousel { padding-top: 96px !important; }
+  .tbr-m-showroom-img { min-height: 440px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.tbr-home .tbr-m-hero-text h1,
+  body.tbr-home .hero-video, .tbr-hw > span, body.tbr-home .tbr-m-hero-text p, body.tbr-home .tbr-m-hero-link, .tbr-scroll-cue, .tbr-scroll-cue::after, .tbr-m-card .tbr-alt, .tbr-m-card img:first-child { animation: none !important; scale: 1; transform: none; opacity: 1; }
+  .tbr-m-card .tbr-alt { opacity: 0 !important; }
+}
