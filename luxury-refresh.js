@@ -133,7 +133,7 @@
       if (inner) {
         const primary = [['/index.html', 'Início'], ...NAV];
         const SETA = '<svg class="tbr-dr-arrow" width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>';
-        const MAISONS = [['Chanel', 'Chanel'], ['Dior', 'Dior'], ['Hermès', 'Herm%C3%A8s'], ['Gucci', 'Gucci'], ['Bvlgari', 'Bvlgari'], ['Fendi', 'Fendi'], ['Dolce & Gabbana', 'Dolce%20Gabbana'], ['Kate Spade', 'Kate%20Spade']];
+        const MAISONS = [['Chanel', 'Chanel'], ['Dior', 'Dior'], ['Hermès', 'Herm%C3%A8s'], ['Louis Vuitton', 'Louis%20Vuitton'], ['Gucci', 'Gucci'], ['Bvlgari', 'Bvlgari'], ['Fendi', 'Fendi'], ['Dolce & Gabbana', 'Dolce%20Gabbana'], ['Kate Spade', 'Kate%20Spade']];
         const ICON_WA = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
         const ICON_IG = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor"/></svg>';
         inner.innerHTML =
