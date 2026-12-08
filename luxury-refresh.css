@@ -1122,27 +1122,39 @@ body.tbr-catalog .hero-feature-caption::after {
   transition: opacity .2s ease;
 }
 body.tbr-catalog .hero-feature-link:hover .hero-feature-caption::after { opacity: .6; }
+/* Bolinhas do destaque (pequenas; a ativa vira um traço curto) */
 body.tbr-catalog .hero-feature-dots {
   display: flex !important;
-  width: min(100%, clamp(480px, calc(100vh - 320px), 620px));
-  gap: 4px !important;
-  margin: 24px 0 0 !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 22px 0 0 !important;
   min-height: 0 !important;
 }
-body.tbr-catalog .hero-feature-dot,
-body.tbr-catalog .hero-feature-dot.active {
-  flex: 1 1 0;
-  width: auto !important;
-  min-width: 0 !important;
-  height: 2px !important;
-  border-radius: 0 !important;
-  background: var(--tbr-line) !important;
+body.tbr-catalog .hero-feature-dot {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  flex: 0 0 auto !important;
+  box-sizing: content-box !important;
+  width: 6px !important;
+  min-width: 6px !important;
+  height: 6px !important;
+  min-height: 0 !important;
+  max-height: 6px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  background: #c8beb3 !important;
   position: relative;
   cursor: pointer;
+  transition: width .2s ease, background-color .2s ease;
 }
-body.tbr-catalog .hero-feature-dot.active { background: var(--tbr-ink) !important; }
-/* área de toque maior sem aumentar a barra */
-body.tbr-catalog .hero-feature-dot::before { content: ''; position: absolute; inset: -12px 0; }
+body.tbr-catalog .hero-feature-dot.active { width: 20px !important; min-width: 20px !important; background: var(--tbr-ink) !important; }
+/* área de toque maior sem aumentar a bolinha */
+body.tbr-catalog .hero-feature-dot::before { content: ''; position: absolute; inset: -12px -4px; }
 
 /* Computador: margens fixas para o título não ficar espremido em telas largas */
 @media (min-width: 761px) {
@@ -1161,7 +1173,6 @@ body.tbr-catalog .hero-feature-dot::before { content: ''; position: absolute; in
   body.tbr-catalog .hero-feature-caption { padding: 18px 22px 0 !important; }
   body.tbr-catalog .hero-feature-caption span { font-size: 22px !important; padding-right: 96px; }
   body.tbr-catalog .hero-feature-caption::after { right: 22px; bottom: 3px; }
-  body.tbr-catalog .hero-feature-dots { width: auto !important; margin: 22px 22px 0 !important; }
 }
 @keyframes tbrSlideFade { from { opacity: .35; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { body.tbr-catalog .hero-feature-link { animation: none !important; } }
