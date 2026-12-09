@@ -334,6 +334,72 @@ margin-right:8px;
   opacity:.85;
 }
 
+/* Vídeo tutorial "Como alugar" */
+.tbr-tutorial{
+  max-width:980px;
+  margin:0 auto 80px;
+  padding:0 20px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 300px;
+  gap:64px;
+  align-items:center;
+}
+.tbr-tutorial-texto{ text-align:left; }
+.tbr-tutorial-eyebrow{
+  font-family:'Inter', sans-serif;
+  font-size:12px;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:#777;
+  margin:0 0 14px;
+}
+.tbr-tutorial-texto h2{
+  font-family:'DM Serif Display', serif;
+  font-weight:400;
+  font-size:38px;
+  line-height:1.1;
+  color:#111;
+  margin:0 0 18px;
+}
+.tbr-tutorial-texto p{
+  font-family:'Inter', sans-serif;
+  font-size:16px;
+  line-height:1.8;
+  color:#666;
+  margin:0;
+}
+.tbr-tutorial-tela{
+  position:relative;
+  width:300px;
+  aspect-ratio:9/16;
+  border-radius:34px;
+  overflow:hidden;
+  background:#f3f1ec;
+  border:8px solid #111;
+  box-shadow:0 30px 70px rgba(17,17,17,.18);
+}
+.tbr-tutorial-tela video{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+@media (max-width:760px){
+  .tbr-tutorial{
+    grid-template-columns:1fr;
+    gap:28px;
+    margin-bottom:60px;
+  }
+  .tbr-tutorial-texto{ text-align:center; }
+  .tbr-tutorial-texto h2{ font-size:30px; }
+  .tbr-tutorial-tela{
+    width:min(78vw,320px);
+    margin:0 auto;
+    border-width:6px;
+    border-radius:28px;
+  }
+}
+
 .hero-video{
   position:relative;
   height:300px;
@@ -514,6 +580,37 @@ margin-right:8px;
 
 </section>
 
+<section class="tbr-tutorial" aria-labelledby="tutorialTitulo">
+  <div class="tbr-tutorial-texto">
+    <p class="tbr-tutorial-eyebrow">Passo a passo</p>
+    <h2 id="tutorialTitulo">Veja como é simples alugar pelo site</h2>
+    <p>Do cadastro à entrega: escolha a bolsa, o período e a data, e receba tudo pronto para usar. Enviamos para todo o Brasil.</p>
+  </div>
+  <div class="tbr-tutorial-tela">
+    <video id="tutorialVideo" muted loop playsinline preload="none"
+      poster="/img/tutorial-como-alugar-poster.jpg"
+      data-src="/videos/tutorial-como-alugar.mp4"
+      aria-label="Vídeo mostrando como alugar uma bolsa no site da The Bag Room"></video>
+  </div>
+</section>
+
+<script>
+(function () {
+  var v = document.getElementById('tutorialVideo');
+  if (!v) return;
+  function carregar() {
+    if (!v.src) { v.src = v.getAttribute('data-src'); }
+  }
+  if (!('IntersectionObserver' in window)) { carregar(); v.play().catch(function(){}); return; }
+  new IntersectionObserver(function (entradas) {
+    entradas.forEach(function (e) {
+      if (e.isIntersecting) { carregar(); v.play().catch(function(){}); }
+      else if (!v.paused) { v.pause(); }
+    });
+  }, { rootMargin: '200px 0px', threshold: 0.25 }).observe(v);
+})();
+</script>
+
 
 <!-- CONTEÚDO -->
 <!-- ========================= -->
@@ -534,7 +631,7 @@ margin-right:8px;
 </div>
 <div class="step-card">
   <h3><span class="step-number">4</span> Escolha como receber</h3>
-  <p>Receba sua bolsa via Sedex ou retire pessoalmente em nosso showroom em Santos.</p>
+  <p>Receba sua bolsa via Sedex em todo o Brasil ou retire pessoalmente em nosso showroom.</p>
 </div>
 <div class="step-card">
   <h3><span class="step-number">5</span> Confirma&ccedil;&atilde;o do aluguel</h3>
