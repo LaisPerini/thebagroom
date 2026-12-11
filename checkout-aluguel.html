@@ -791,7 +791,8 @@ function lerCartao(){
 }
 // Cada token vale para uma única cobrança: um para o aluguel e outro para a caução.
 async function tokenizarCartao(card){
-  const res = await fetch(`https://api.pagar.me/core/v5/tokens?appId=${encodeURIComponent(STONE_PUBLIC_KEY)}`, {
+  const apiStone = STONE_PUBLIC_KEY.startsWith("pk_test_") ? "https://sdx-api.pagar.me/core/v5" : "https://api.pagar.me/core/v5";
+  const res = await fetch(`${apiStone}/tokens?appId=${encodeURIComponent(STONE_PUBLIC_KEY)}`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "card", card })
   });
   const data = await res.json().catch(() => ({}));

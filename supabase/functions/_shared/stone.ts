@@ -1,6 +1,7 @@
 // Funções comuns da integração Stone (API Pagar.me v5), usadas por
 // stone-checkout, stone-caucao e stone-webhook.
-export const STONE_API = "https://api.pagar.me/core/v5";
+// Chaves de teste (sk_test_) usam o ambiente de testes da Stone; as reais, o de produção.
+export const stoneApi = (secretKey: string) => secretKey.startsWith("sk_test_") ? "https://sdx-api.pagar.me/core/v5" : "https://api.pagar.me/core/v5";
 export const soDigitos = (v: unknown) => String(v ?? "").replace(/\D/g, "");
 export const centavos = (v: number) => Math.round(v * 100);
 
@@ -10,7 +11,7 @@ export async function stone(secretKey: string, path: string, method: string, bod
   const headers: Record<string, string> = { Authorization: "Basic " + btoa(secretKey + ":"), "Content-Type": "application/json" };
   if (idempotencyKey) headers["Idempotency-Key"] = idempotencyKey;
   try {
-    const res = await fetch(STONE_API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(30000) });
+    const res = await fetch(stoneApi(secretKey) + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(30000) });
     const text = await res.text();
     let data: any = {};
     try { data = text ? JSON.parse(text) : {}; } catch { data = { raw: text }; }
