@@ -296,6 +296,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/stone-config.js"></script>
   <script>
     const SUPABASE_URL = "https://zpyjnqkrsmgpwszqlcrs.supabase.co";
     const SUPABASE_KEY = "sb_publishable_48rLPZfPRNtRX1kpYm0aWg_aVI1Hi2b";
@@ -318,7 +319,7 @@
       document.getElementById('pedidoPeriodo').innerText = `${pedido.data_inicio || ''} até ${pedido.data_fim || ''}`;
       document.getElementById('pedidoTotal').innerText = moeda(pedido.valor_total);
       document.getElementById('pedidoCaucao').innerText = moeda(pedido.valor_caucao);
-      document.getElementById('btnPagar').style.display = 'inline-flex';
+      if(!window.TBR_STONE_PUBLIC_KEY) document.getElementById('btnPagar').style.display = 'inline-flex';
     } else {
       document.getElementById('pedidoNumero').innerText = new URLSearchParams(window.location.search).get('pedido') || 'Pedido criado';
       document.getElementById('pedidoPeriodo').innerText = 'Consulte em Minha Conta';
@@ -337,7 +338,16 @@
       document.getElementById('pedidoTotal').innerText = moeda(data.valor_total);
       document.getElementById('pedidoCaucao').innerText = moeda(data.valor_caucao_total);
       document.getElementById('pedidoStatus').innerText = data.status.replaceAll('_',' ');
-      if(data.status === 'aguardando_pagamento') document.getElementById('btnPagar').style.display = 'inline-flex';
+      if(data.status === 'aguardando_pagamento'){
+        if(window.TBR_STONE_PUBLIC_KEY){
+          document.getElementById('pedidoStatus').innerText = 'Pagamento em análise';
+          document.querySelector('.note').innerText = 'A operadora do cartão está analisando o pagamento. Você recebe a confirmação por e-mail e pode acompanhar em Minha Conta.';
+        } else document.getElementById('btnPagar').style.display = 'inline-flex';
+      }
+      if(window.TBR_STONE_PUBLIC_KEY && data.status === 'pagamento_aprovado' && Number(data.valor_total) > 0){
+        document.querySelector('main h1').innerText = 'Pagamento aprovado. Seu aluguel está confirmado.';
+        document.getElementById('pedidoStatus').innerText = 'Pagamento aprovado';
+      }
       if(data.status === 'pagamento_aprovado' && Number(data.valor_total) === 0){
         document.querySelector('main h1').innerText = 'Seu aluguel de cortesia foi confirmado.';
         document.querySelector('.intro').innerText = 'O cupom foi aplicado e não há pagamento do aluguel. Acompanhe os próximos passos em Minha Conta.';

@@ -849,6 +849,7 @@ body { background: #f3efe8 !important; }
 <script src="/bag-manual-photos.js?v=20261111-3"></script>
 <script src="/capas-vitrine.js?v=20261110-1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/stone-config.js"></script>
 <script>
 const SUPABASE_URL = "https://zpyjnqkrsmgpwszqlcrs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_48rLPZfPRNtRX1kpYm0aWg_aVI1Hi2b";
@@ -1016,7 +1017,7 @@ return `
   </details>
   ${naoPago ? `
   <div class="mc-actions">
-    <button type="button" class="mc-btn" onclick="pagarAluguel('${esc(pedido.id)}', this)">Pagar ${moeda(pedido.valor_total)}</button>
+    ${window.TBR_STONE_PUBLIC_KEY ? "" : `<button type="button" class="mc-btn" onclick="pagarAluguel('${esc(pedido.id)}', this)">Pagar ${moeda(pedido.valor_total)}</button>`}
     <button type="button" class="mc-link mc-link-danger" onclick="pedirCancelamento('${esc(pedido.id)}', '${esc(nome)}')">Cancelar pedido</button>
   </div>
   <p class="mc-inline-error" hidden></p>` : ""}
