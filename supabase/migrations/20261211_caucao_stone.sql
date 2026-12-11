@@ -27,7 +27,9 @@ create table if not exists public.config_parcelamento (
   updated_at timestamptz not null default now()
 );
 insert into public.config_parcelamento(parcelas, acrescimo_percentual, ativo) values
-  (1, 0, true), (2, null, false), (3, null, false)
+  -- Taxas Stone e-commerce (Mastercard, sem antecipação): à vista 3,10%; 2x e 3x 3,56%.
+  -- O acréscimo deixa a loja recebendo o mesmo que no à vista: 0,969 / 0,9644 = +0,48%.
+  (1, 0, true), (2, 0.48, true), (3, 0.48, true)
 on conflict (parcelas) do nothing;
 alter table public.config_parcelamento enable row level security;
 drop policy if exists "Parcelamento visivel" on public.config_parcelamento;
