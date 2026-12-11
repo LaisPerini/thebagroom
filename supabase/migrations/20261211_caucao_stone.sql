@@ -16,8 +16,31 @@ create unique index if not exists caucoes_uma_ativa_por_pedido
 create index if not exists caucoes_expira_em_idx
   on public.caucoes(expira_em) where status = 'autorizada';
 
+
+-- Parcelamento do aluguel (Stone): até 3x, com o acréscimo pago pela cliente.
+-- O percentual é sobre o valor do aluguel e deve cobrir a taxa da Stone para cada número de parcelas.
+-- 2x e 3x só aparecem no checkout quando estiverem ativos e com o percentual preenchido.
+create table if not exists public.config_parcelamento (
+  parcelas integer primary key check (parcelas between 1 and 3),
+  acrescimo_percentual numeric check (acrescimo_percentual is null or acrescimo_percentual between 0 and 50),
+  ativo boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+insert into public.config_parcelamento(parcelas, acrescimo_percentual, ativo) values
+  (1, 0, true), (2, null, false), (3, null, false)
+on conflict (parcelas) do nothing;
+alter table public.config_parcelamento enable row level security;
+drop policy if exists "Parcelamento visivel" on public.config_parcelamento;
+create policy "Parcelamento visivel" on public.config_parcelamento for select using (true);
+drop policy if exists "Admins editam parcelamento" on public.config_parcelamento;
+create policy "Admins editam parcelamento" on public.config_parcelamento for all using (public.is_admin()) with check (public.is_admin());
+
+alter table public.aluguel_pedidos
+  add column if not exists parcelas integer check (parcelas is null or parcelas between 1 and 3),
+  add column if not exists valor_acrescimo_parcelamento numeric not null default 0 check (valor_acrescimo_parcelamento >= 0);
+
 -- Pagamento do aluguel via Stone. Mesmas regras do tbr_processar_pagamento_mp:
--- confere valor e moeda, grava o pagamento e confirma a reserva quando pago.
+-- confere valor (aluguel + acréscimo do parcelamento) e moeda, grava o pagamento e confirma a reserva quando pago.
 create or replace function public.tbr_processar_pagamento_stone(p_charge jsonb)
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare p public.aluguel_pedidos; e public.tbr_webhook_pagamentos;
@@ -36,7 +59,7 @@ begin
  select * into e from public.tbr_webhook_pagamentos where payment_id=chave;
  if e.payment_id is not null and e.pedido_id<>pid then raise exception 'payment_reference_conflict'; end if;
  if e.payment_id is not null and evento_em<e.provider_updated_at then return jsonb_build_object('duplicate',true); end if;
- if upper(coalesce(p_charge->>'currency','BRL'))<>'BRL' or v_valor<=0 or p.valor_total<=0 or v_valor<>p.valor_total then
+ if upper(coalesce(p_charge->>'currency','BRL'))<>'BRL' or v_valor<=0 or p.valor_total<=0 or v_valor<>p.valor_total+coalesce(p.valor_acrescimo_parcelamento,0) then
   resultado:='revisao_valor_moeda';
  else
   financeiro:=case estado when 'paid' then 'aprovado' when 'failed' then 'recusado' when 'canceled' then 'cancelado'

@@ -123,7 +123,8 @@ color:#777;
 margin-bottom:7px;
 }
 
-.field input{
+.field input,
+.field select{
 width:100%;
 height:46px;
 border:1px solid #ddd4ca;
@@ -574,6 +575,8 @@ transform:rotate(45deg);
 .caucao-cartao-titulo{margin:0 0 6px}
 .caucao-cartao-nota{font-size:13px;line-height:1.5;opacity:.75;margin:0 0 12px}
 .caucao-cartao .field{margin-bottom:10px}
+
+#parcelasNota{display:block;margin:6px 0 0}
 .caucao-cartao-linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
   <link rel="stylesheet" href="/luxury-refresh.css?v=20261208-1">
@@ -693,7 +696,7 @@ A caução é uma garantia da locação. Esse valor não será cobrado do seu ca
 </div>
 <section id="caucaoCartao" class="caucao-cartao hidden" aria-labelledby="caucaoCartaoTitulo">
 <h3 id="caucaoCartaoTitulo" class="caucao-cartao-titulo">Cartão de crédito</h3>
-<p class="caucao-cartao-nota">O aluguel é cobrado à vista neste cartão. A caução não é cobrada: fazemos apenas uma pré-autorização, que reserva o valor no limite e é liberada após a devolução e a inspeção da bolsa.</p>
+<p class="caucao-cartao-nota">O aluguel pode ser pago em até 3x neste cartão. A caução não é cobrada: fazemos apenas uma pré-autorização, que reserva o valor no limite e é liberada após a devolução e a inspeção da bolsa.</p>
 <div class="field">
 <label for="cartaoNumero">Número do cartão de crédito</label>
 <input id="cartaoNumero" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="0000 0000 0000 0000">
@@ -711,6 +714,11 @@ A caução é uma garantia da locação. Esse valor não será cobrado do seu ca
 <label for="cartaoCvv">CVV</label>
 <input id="cartaoCvv" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="123">
 </div>
+</div>
+<div class="field">
+<label for="cartaoParcelas">Parcelamento do aluguel</label>
+<select id="cartaoParcelas"><option value="1">1x</option></select>
+<small id="parcelasNota" class="caucao-cartao-nota"></small>
 </div>
 </section>
 <div class="line"><span>Entrega</span><strong id="entregaResumo">-</strong></div>
@@ -766,14 +774,16 @@ function atualizarCaucaoCartao(){
 function configurarCaucaoCartao(){
   if(!stoneAtivo()) return;
   const lead = document.querySelector(".lead");
-  if(lead) lead.textContent = "Confira o período, informe o endereço de entrega e o cartão de crédito. O aluguel é cobrado à vista e a caução fica apenas pré-autorizada.";
+  if(lead) lead.textContent = "Confira o período, informe o endereço de entrega e o cartão de crédito. O aluguel pode ser pago em até 3x e a caução fica apenas pré-autorizada.";
   const numero = document.getElementById("cartaoNumero");
   numero.addEventListener("input", () => { numero.value = numero.value.replace(/\D/g,"").slice(0,19).replace(/(\d{4})(?=\d)/g,"$1 "); });
   const validade = document.getElementById("cartaoValidade");
   validade.addEventListener("input", () => { const d = validade.value.replace(/\D/g,"").slice(0,4); validade.value = d.length > 2 ? d.slice(0,2) + "/" + d.slice(2) : d; });
   const cvv = document.getElementById("cartaoCvv");
   cvv.addEventListener("input", () => { cvv.value = cvv.value.replace(/\D/g,"").slice(0,4); });
-  const observar = new MutationObserver(atualizarCaucaoCartao);
+  document.getElementById("cartaoParcelas").addEventListener("change", atualizarParcelas);
+  carregarParcelamento();
+  const observar = new MutationObserver(() => { atualizarCaucaoCartao(); atualizarParcelas(); });
   ["valorCaucao","valorTotal"].forEach(id => observar.observe(document.getElementById(id), { childList:true, characterData:true, subtree:true }));
   atualizarCaucaoCartao();
 }
@@ -788,6 +798,39 @@ function lerCartao(){
     return null;
   }
   return { number: numero, holder_name: nome, exp_month: mesN, exp_year: 2000 + anoN, cvv };
+}
+// Parcelamento (até 3x). As regras vêm da tabela config_parcelamento, a mesma que o servidor usa;
+// o acréscimo de 2x e 3x é pago pela cliente.
+let regrasParcelamento = [{ parcelas: 1, acrescimo_percentual: 0 }];
+function valorDoTexto(texto){ return Number(String(texto||"").replace(/[^\d,]/g,"").replace(",",".")) || 0; }
+function valorParcelado(base, regra){ return Math.round(base * (1 + Number(regra.acrescimo_percentual) / 100) * 100) / 100; }
+function atualizarParcelas(){
+  const select = document.getElementById("cartaoParcelas");
+  if(!select) return;
+  const base = valorDoTexto(document.getElementById("valorTotal")?.textContent);
+  const escolhida = select.value || "1";
+  select.innerHTML = regrasParcelamento.map(r => {
+    const total = valorParcelado(base, r);
+    const parcela = moeda(total / r.parcelas);
+    const texto = r.parcelas === 1 ? `1x de ${moeda(total)} (à vista)` : `${r.parcelas}x de ${parcela} (total ${moeda(total)}, com acréscimo)`;
+    return `<option value="${r.parcelas}">${texto}</option>`;
+  }).join("");
+  if([...select.options].some(o => o.value === escolhida)) select.value = escolhida;
+  const regra = regrasParcelamento.find(r => String(r.parcelas) === select.value);
+  const acrescimo = regra ? valorParcelado(base, regra) - base : 0;
+  document.getElementById("parcelasNota").textContent = acrescimo > 0.009 ? `Acréscimo do parcelamento: ${moeda(acrescimo)}, pago junto com as parcelas.` : "";
+}
+async function carregarParcelamento(){
+  try{
+    const { data } = await supabaseClient.from("config_parcelamento").select("parcelas,acrescimo_percentual").eq("ativo", true).not("acrescimo_percentual","is",null).lte("parcelas",3).order("parcelas");
+    if(Array.isArray(data) && data.some(r => r.parcelas === 1)) regrasParcelamento = data;
+  }catch(e){ console.warn("Parcelamento indisponível", e); }
+  atualizarParcelas();
+}
+function parcelamentoEscolhido(){
+  const select = document.getElementById("cartaoParcelas");
+  const regra = regrasParcelamento.find(r => String(r.parcelas) === select?.value) || regrasParcelamento[0];
+  return { parcelas: regra.parcelas, valor: valorParcelado(valorDoTexto(document.getElementById("valorTotal")?.textContent), regra) };
 }
 // Cada token vale para uma única cobrança: um para o aluguel e outro para a caução.
 async function tokenizarCartao(card){
@@ -1257,6 +1300,8 @@ body: JSON.stringify({
 pedido_id: pedido.pedido_id,
 card_token_aluguel: tokensCartao?.aluguel || null,
 card_token_caucao: tokensCartao?.caucao || null,
+parcelas: tokensCartao ? parcelamentoEscolhido().parcelas : 1,
+valor_cobrado_esperado: tokensCartao ? parcelamentoEscolhido().valor : undefined,
 aceite_contrato: {
 aceito: true,
 versao: CONTRATO_ALUGUEL_VERSAO,
@@ -1300,6 +1345,10 @@ mensagem = "Este cupom está inválido, indisponível ou já foi utilizado. Revi
 
 if(erro.includes("cartao_invalido")){
 mensagem = "Não conseguimos validar o cartão. Confira número, validade e CVV.";
+}
+
+if(erro.includes("valor_parcelado_mudou") || erro.includes("parcelas_invalidas")){
+mensagem = "As condições de parcelamento foram atualizadas. Recarregue a página e confira o valor antes de finalizar.";
 }
 
 if(erro.includes("pagamento_recusado")){

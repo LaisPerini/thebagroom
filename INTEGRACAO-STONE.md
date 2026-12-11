@@ -18,5 +18,11 @@
 
 Testar primeiro com as chaves de teste (sk_test_/pk_test_) e os cartões de teste da Stone.
 
+## Parcelamento
+- Aluguel em até 3x; caução sempre pré-autorizada em 1x.
+- O acréscimo de 2x e 3x é pago pela cliente. Os percentuais ficam na tabela `config_parcelamento` (Supabase), usada pelo checkout e pelo servidor.
+- 2x e 3x só aparecem quando `ativo = true` e `acrescimo_percentual` estiver preenchido. Preencher com a taxa que a Stone cobrar para cada faixa (parcelado + antecipação).
+- O valor cobrado é calculado no servidor; o pedido guarda `parcelas` e `valor_acrescimo_parcelamento`.
+
 ## Prazo da caução
 A pré-autorização vence no prazo da Stone/bandeira. Confirmar com a Stone o prazo para o MCC da loja (inclusive Visa) e ajustar `CAUCAO_DIAS_VALIDADE`. O admin mostra quantos dias faltam; libere ou cobre antes de vencer.

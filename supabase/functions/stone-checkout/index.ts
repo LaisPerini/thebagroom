@@ -3,7 +3,9 @@
 // (se houver) e cobra o aluguel no mesmo cartão. Se o aluguel for recusado,
 // a pré-autorização da caução é cancelada na hora.
 //
-// Entrada (POST JSON): { pedido_id, aceite_contrato, card_token_aluguel, card_token_caucao }
+// Entrada (POST JSON): { pedido_id, aceite_contrato, card_token_aluguel, card_token_caucao, parcelas, valor_cobrado_esperado }
+// Parcelamento: até 3x, com o acréscimo (tabela config_parcelamento) pago pela cliente.
+// A caução é sempre pré-autorizada em 1x.
 // Os tokens são gerados no navegador com a chave pública; o número do cartão
 // nunca chega a esta função. São dois tokens porque cada um vale para uma única cobrança.
 //
@@ -38,7 +40,7 @@ serve(async (req) => {
     if (authError || !authData.user) return json({ error: "invalid_user" }, 401);
     const user = authData.user;
 
-    const { pedido_id, aceite_contrato, card_token_aluguel, card_token_caucao } = await req.json();
+    const { pedido_id, aceite_contrato, card_token_aluguel, card_token_caucao, parcelas: parcelasPedidas, valor_cobrado_esperado } = await req.json();
     if (!pedido_id) return json({ error: "pedido_id_required" }, 400);
     if (!aceite_contrato?.aceito) return json({ error: "contract_acceptance_required" }, 400);
     if (aceite_contrato.versao !== contratoAluguelVersao) return json({ error: "contract_version_invalid" }, 400);
@@ -70,6 +72,17 @@ serve(async (req) => {
 
     const { data: pagamentoExistente } = await supabase.from("pagamentos_aluguel").select("id").eq("pedido_id", pedido.id).eq("provider", "stone").in("status", ["aprovado", "pendente"]).limit(1);
     if (pagamentoExistente?.length) return json({ error: "pedido_ja_processado" }, 409);
+
+    // Parcelamento: o servidor calcula o valor; o navegador só confirma o que mostrou à cliente.
+    const parcelas = Number(parcelasPedidas ?? 1);
+    if (!Number.isInteger(parcelas) || parcelas < 1 || parcelas > 3) return json({ error: "parcelas_invalidas" }, 400);
+    const { data: regra } = await supabase.from("config_parcelamento").select("acrescimo_percentual,ativo").eq("parcelas", parcelas).maybeSingle();
+    if (!regra?.ativo || regra.acrescimo_percentual === null) return json({ error: "parcelas_invalidas" }, 400);
+    const valorCobrado = Math.round(valorTotal * (1 + Number(regra.acrescimo_percentual) / 100) * 100) / 100;
+    const acrescimo = Math.round((valorCobrado - valorTotal) * 100) / 100;
+    if (valor_cobrado_esperado !== undefined && Math.abs(Number(valor_cobrado_esperado) - valorCobrado) > 0.009) return json({ error: "valor_parcelado_mudou" }, 409);
+    const { error: parcErr } = await supabase.from("aluguel_pedidos").update({ parcelas, valor_acrescimo_parcelamento: acrescimo }).eq("id", pedido.id).eq("status", "aguardando_pagamento");
+    if (parcErr) { console.error("Parcelamento update error", parcErr.code); return json({ error: "unexpected_error" }, 500); }
 
     const { data: cliente } = await supabase.from("validacao_clientes")
       .select("nome_completo,email,cpf,celular,endereco,numero_endereco,bairro,cidade,estado,cep,status")
@@ -124,9 +137,9 @@ serve(async (req) => {
     // 2) Aluguel: cobrança à vista.
     const r = await stone(secretKey, "/orders", "POST", {
       code: codigo, customer,
-      items: [{ amount: centavos(valorTotal), description: `Aluguel — ${bolsaNome}`.slice(0, 256), quantity: 1, code: "aluguel" }],
-      payments: [{ payment_method: "credit_card", credit_card: { installments: 1, statement_descriptor: "THEBAGROOM", operation_type: "auth_and_capture", card_token: card_token_aluguel, card: { billing_address: billing } } }],
-      metadata: { pedido_id: pedido.id, tipo: "aluguel" },
+      items: [{ amount: centavos(valorCobrado), description: (`Aluguel — ${bolsaNome}` + (acrescimo > 0 ? ` (${parcelas}x, com acréscimo do parcelamento)` : "")).slice(0, 256), quantity: 1, code: "aluguel" }],
+      payments: [{ payment_method: "credit_card", credit_card: { installments: parcelas, statement_descriptor: "THEBAGROOM", operation_type: "auth_and_capture", card_token: card_token_aluguel, card: { billing_address: billing } } }],
+      metadata: { pedido_id: pedido.id, tipo: "aluguel", parcelas, acrescimo },
     }, `aluguel-${pedido.id}-${crypto.randomUUID()}`);
     const charge = r.data?.charges?.[0];
     const resumo = resumoCobranca(charge, pedido.id);
