@@ -1459,6 +1459,7 @@ return `
 <div class="detail"><span>Período</span><strong>${item?.dias || "-"} dias</strong></div>
 <div class="detail"><span>Total</span><strong>${moeda(pedido.valor_total)}</strong></div>
 <div class="detail"><span>Caução</span><strong>${moeda(pedido.valor_caucao_total)}</strong></div>
+${blocoCaucaoStone(pedido)}
 <div class="detail"><span>Pagamento</span><strong>${pagamento ? pagamentoLabels[pagamento.status] || pagamento.status : "Ainda não iniciado"}</strong></div>
 <div class="detail"><span>Envio</span><strong>${envio?.codigo_rastreio || "Não informado"}</strong></div>
 <div class="detail"><span>Devolução</span><strong>${devolucao?.codigo_rastreio || "Não informado"}</strong></div>
@@ -1724,6 +1725,49 @@ setMessage("bolsaStatus", "Bolsa cadastrada com sucesso.", "success");
 limparFormularioBolsa();
 await carregarTudo();
 abrirPainel("bolsas");
+}
+
+const caucaoStatusLabels={aguardando_autorizacao:"Aguardando autorização",autorizada:"Pré-autorizada",capturada:"Cobrada",liberada:"Liberada",cancelada:"Cancelada",falhou:"Recusada",nao_solicitada:"Não solicitada"};
+function caucaoStoneAtual(pedido){
+const lista=(pedido.caucoes||[]).filter(c=>c.provider==="stone").sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+return lista.find(c=>c.status==="autorizada")||lista[0]||null;
+}
+function blocoCaucaoStone(pedido){
+const c=caucaoStoneAtual(pedido);
+if(!c)return "";
+let info=caucaoStatusLabels[c.status]||c.status;
+if(c.cartao_final)info+=` · ${c.cartao_bandeira||"cartão"} final ${c.cartao_final}`;
+if(c.status==="capturada")info+=` · ${moeda(c.valor_capturado)}`;
+let acoes="";
+if(c.status==="autorizada"){
+const dias=c.expira_em?Math.ceil((new Date(c.expira_em)-new Date())/864e5):null;
+if(dias!==null)info+=` · ${dias>0?`vence em ${dias} dia(s)`:"prazo vencido"}`;
+acoes=`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn small" onclick="acaoCaucaoStone('liberar','${c.id}',${Number(c.valor)})">Liberar caução</button><button class="btn secondary small" onclick="acaoCaucaoStone('capturar','${c.id}',${Number(c.valor)})">Cobrar caução</button></div>`;
+}
+return `<div class="detail"><span>Caução no cartão (Stone)</span><strong>${info}</strong>${acoes}</div>`;
+}
+async function acaoCaucaoStone(acao,caucaoId,valorMax){
+const body={acao,caucao_id:caucaoId};
+if(acao==="liberar"){
+if(!confirm("Liberar a caução? O valor reservado volta ao limite da cliente e não poderá mais ser cobrado."))return;
+}else{
+const txt=prompt(`Valor a cobrar da caução (máximo ${moeda(valorMax)}). Atenção: só é possível cobrar uma vez; o restante é liberado.`,String(valorMax).replace(".",","));
+if(txt===null)return;
+const valor=Number(String(txt).replace(/\./g,"").replace(",","."));
+if(!Number.isFinite(valor)||valor<=0||valor>valorMax){alert("Valor inválido.");return;}
+const motivo=prompt("Motivo da cobrança (fica registrado):","")||"";
+if(!confirm(`Confirmar a cobrança de ${moeda(valor)} no cartão da cliente?`))return;
+body.valor=valor;body.motivo=motivo;
+}
+try{
+const {data,error}=await supabaseClient.functions.invoke("stone-caucao",{body});
+if(error)throw error;
+alert(acao==="liberar"?"Caução liberada.":`Caução cobrada: ${moeda(data.valor)}.`);
+await carregarTudo();
+}catch(error){
+console.error(error);
+alert("Não foi possível concluir na Stone. Tente de novo ou confira no painel da Stone.");
+}
 }
 
 async function salvarPedido(pedidoId){
@@ -2352,6 +2396,17 @@ status,
 valor,
 paid_at,
 checkout_url
+),
+caucoes (
+id,
+provider,
+status,
+valor,
+valor_capturado,
+cartao_final,
+cartao_bandeira,
+expira_em,
+created_at
 )
 `)
 .order("created_at", { ascending:false }),

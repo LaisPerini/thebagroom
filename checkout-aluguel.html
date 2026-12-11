@@ -569,6 +569,12 @@ transform:rotate(45deg);
   margin-top: 42px;
 }
 
+.caucao-cartao{margin:18px 0 8px;padding-top:16px;border-top:1px solid rgba(0,0,0,.08)}
+.caucao-cartao.hidden{display:none}
+.caucao-cartao-titulo{margin:0 0 6px}
+.caucao-cartao-nota{font-size:13px;line-height:1.5;opacity:.75;margin:0 0 12px}
+.caucao-cartao .field{margin-bottom:10px}
+.caucao-cartao-linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
   <link rel="stylesheet" href="/luxury-refresh.css?v=20261208-1">
 <script src="/cookie-preferences.js?v=20261110-1" defer></script>
@@ -685,6 +691,28 @@ A caução é uma garantia da locação. Esse valor não será cobrado do seu ca
 </span>
 <strong id="valorCaucao">R$ 1.000,00</strong>
 </div>
+<section id="caucaoCartao" class="caucao-cartao hidden" aria-labelledby="caucaoCartaoTitulo">
+<h3 id="caucaoCartaoTitulo" class="caucao-cartao-titulo">Cartão para a caução</h3>
+<p class="caucao-cartao-nota">Faremos apenas uma pré-autorização no valor da caução. Nada é cobrado: o valor só fica reservado no limite e é liberado após a devolução e a inspeção da bolsa.</p>
+<div class="field">
+<label for="cartaoNumero">Número do cartão de crédito</label>
+<input id="cartaoNumero" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="0000 0000 0000 0000">
+</div>
+<div class="field">
+<label for="cartaoNome">Nome impresso no cartão</label>
+<input id="cartaoNome" autocomplete="cc-name" maxlength="64">
+</div>
+<div class="caucao-cartao-linha">
+<div class="field">
+<label for="cartaoValidade">Validade</label>
+<input id="cartaoValidade" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/AA">
+</div>
+<div class="field">
+<label for="cartaoCvv">CVV</label>
+<input id="cartaoCvv" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="123">
+</div>
+</div>
+</section>
 <div class="line"><span>Entrega</span><strong id="entregaResumo">-</strong></div>
 <div class="line"><span>Devolução</span><strong id="devolucaoResumo">-</strong></div>
 
@@ -718,6 +746,61 @@ e
 const SUPABASE_URL = "https://zpyjnqkrsmgpwszqlcrs.supabase.co";
 const SUPABASE_KEY = "sb_publishable_48rLPZfPRNtRX1kpYm0aWg_aVI1Hi2b";
 const CHECKOUT_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/mercado-pago-checkout`;
+// Caução via Stone (API Pagar.me v5). Enquanto a chave pública estiver vazia,
+// o checkout funciona como antes (caução tratada à parte pela curadoria).
+const STONE_PUBLIC_KEY = "";
+const CAUCAO_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/stone-caucao`;
+function caucaoExigeCartao(){
+  if(!STONE_PUBLIC_KEY) return false;
+  const texto = document.getElementById("valorCaucao")?.textContent || "";
+  return !/isenta/i.test(texto) && !/R\$\s*0,00/.test(texto);
+}
+function atualizarCaucaoCartao(){
+  document.getElementById("caucaoCartao")?.classList.toggle("hidden", !caucaoExigeCartao());
+}
+function configurarCaucaoCartao(){
+  if(!STONE_PUBLIC_KEY) return;
+  const lead = document.querySelector(".lead");
+  if(lead) lead.textContent = "Confira o período, informe o endereço de entrega e o cartão da caução, e siga para o pagamento do aluguel.";
+  const numero = document.getElementById("cartaoNumero");
+  numero.addEventListener("input", () => { numero.value = numero.value.replace(/\D/g,"").slice(0,19).replace(/(\d{4})(?=\d)/g,"$1 "); });
+  const validade = document.getElementById("cartaoValidade");
+  validade.addEventListener("input", () => { const d = validade.value.replace(/\D/g,"").slice(0,4); validade.value = d.length > 2 ? d.slice(0,2) + "/" + d.slice(2) : d; });
+  const cvv = document.getElementById("cartaoCvv");
+  cvv.addEventListener("input", () => { cvv.value = cvv.value.replace(/\D/g,"").slice(0,4); });
+  new MutationObserver(atualizarCaucaoCartao).observe(document.getElementById("valorCaucao"), { childList:true, characterData:true, subtree:true });
+  atualizarCaucaoCartao();
+}
+function lerCartaoCaucao(){
+  const numero = document.getElementById("cartaoNumero").value.replace(/\D/g,"");
+  const nome = document.getElementById("cartaoNome").value.trim();
+  const [mes, ano] = document.getElementById("cartaoValidade").value.split("/");
+  const cvv = document.getElementById("cartaoCvv").value.replace(/\D/g,"");
+  const mesN = Number(mes), anoN = Number(ano);
+  if(numero.length < 13 || !nome || !(mesN >= 1 && mesN <= 12) || !(anoN >= 0 && String(ano||"").length === 2) || cvv.length < 3){
+    setStatus("Preencha corretamente os dados do cartão da caução.", "error");
+    return null;
+  }
+  return { number: numero, holder_name: nome, exp_month: mesN, exp_year: 2000 + anoN, cvv };
+}
+async function tokenizarCartaoCaucao(card){
+  const res = await fetch(`https://api.pagar.me/core/v5/tokens?appId=${encodeURIComponent(STONE_PUBLIC_KEY)}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "card", card })
+  });
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok || !data.id) throw new Error("caucao_cartao_invalido");
+  return data.id;
+}
+async function preAutorizarCaucao(pedidoId, cardToken){
+  const res = await fetch(CAUCAO_FUNCTION_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${sessionAtual.access_token}` },
+    body: JSON.stringify({ acao: "pre_autorizar", pedido_id: pedidoId, card_token: cardToken })
+  });
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok) throw new Error(data.error || "caucao_error");
+  return data;
+}
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const CONTRATO_ALUGUEL_VERSAO = "2026-07-02";
 const CONTRATO_ALUGUEL_URL = "https://www.thebagroom.com.br/contrato-aluguel";
@@ -1115,6 +1198,12 @@ if(!validarAceiteLegal()) return;
 
 if(!validarEndereco()) return;
 
+let cartaoCaucao = null;
+if(caucaoExigeCartao()){
+cartaoCaucao = lerCartaoCaucao();
+if(!cartaoCaucao) return;
+}
+
 const btn = document.getElementById("finalizarBtn");
 btn.disabled = true;
 btn.style.opacity = ".6";
@@ -1122,6 +1211,11 @@ btn.innerText = "Finalizando...";
 setStatus("Criando pedido e preparando pagamento...");
 
 try{
+let cardTokenCaucao = null;
+if(cartaoCaucao){
+setStatus("Validando o cartão da caução...");
+cardTokenCaucao = await tokenizarCartaoCaucao(cartaoCaucao);
+}
 const periodoBloqueio = calcularPeriodoBloqueioLogistico();
 const { data: pedido, error } = await supabaseClient.rpc("criar_pedido_com_cupom", {
 p_checkout: {
@@ -1151,6 +1245,11 @@ if(error) throw error;
 
 const resumoPedido = { ...pedido, freteIda: checkout.freteIda, freteVolta: checkout.freteVolta };
 localStorage.setItem("ultimoPedidoAluguelTheBagRoom", JSON.stringify(resumoPedido));
+
+if(cardTokenCaucao){
+setStatus("Fazendo a pré-autorização da caução...");
+await preAutorizarCaucao(pedido.pedido_id, cardTokenCaucao);
+}
 
 const response = await fetch(CHECKOUT_FUNCTION_URL, {
 method: "POST",
@@ -1201,6 +1300,14 @@ if(erro.includes("cupom_")){
 mensagem = "Este cupom está inválido, indisponível ou já foi utilizado. Revise o código antes de tentar novamente.";
 }
 
+if(erro.includes("caucao_cartao_invalido")){
+mensagem = "Não conseguimos validar o cartão da caução. Confira número, validade e CVV.";
+}
+
+if(erro.includes("caucao_recusada")){
+mensagem = "A pré-autorização da caução foi recusada pelo banco. Confira o limite disponível ou use outro cartão de crédito.";
+}
+
 if(erro.includes("datas_indisponiveis")){
 mensagem = "Essas datas acabaram de ficar indisponiveis. Volte para a bolsa e escolha outro periodo.";
 }
@@ -1223,6 +1330,7 @@ btn.innerText = "Finalizar aluguel";
 async function iniciar(){
 checkout = getCheckout();
 configurarInfoCaucao();
+configurarCaucaoCartao();
 
 if(!checkout){
 document.getElementById("emptyState").classList.remove("hidden");
