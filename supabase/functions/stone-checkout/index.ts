@@ -128,7 +128,7 @@ serve(async (req) => {
         raw_response: resumoCobranca(charge, pedido.id), updated_at: agora.toISOString(),
       }).eq("id", linha.id);
       if (!autorizada) {
-        console.error("Stone caução recusada", r.status, tx?.status, tx?.acquirer_message);
+        console.error("Stone caução recusada", r.status, tx?.status, tx?.acquirer_message, JSON.stringify(r.data?.errors ?? r.data?.message ?? null).slice(0, 800));
         return json({ error: "caucao_recusada" }, 402);
       }
       caucao = { id: linha.id, chargeId: charge?.id ?? null };
@@ -161,7 +161,7 @@ serve(async (req) => {
       await supabase.from("caucoes").update(c.ok ? { status: "cancelada", liberada_em: agora, updated_at: agora } : { motivo_captura: "Falha ao cancelar após recusa do aluguel — cancelar no painel da Stone", updated_at: agora }).eq("id", caucao.id);
       if (!c.ok) console.error("Stone: falha ao cancelar caução após recusa", c.status);
     }
-    console.error("Stone aluguel recusado", r.status, status, charge?.last_transaction?.acquirer_message);
+    console.error("Stone aluguel recusado", r.status, status, charge?.last_transaction?.acquirer_message, JSON.stringify(r.data?.errors ?? r.data?.message ?? null).slice(0, 800));
     return json({ error: "pagamento_recusado" }, 402);
   } catch (error) {
     console.error(error);
