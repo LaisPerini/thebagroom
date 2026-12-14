@@ -690,6 +690,13 @@ html:has(#checkoutPage.co:not(.hidden)),html:has(#checkoutPage.co:not(.hidden)) 
 .co .line.total{border-top-color:var(--tbr-line,#dedbd4)!important}
 @media (min-width:861px){.co .co-resumo{top:110px}}
 @media (max-width:860px){.co .co-bag{grid-template-columns:104px 1fr!important}.co .co-bag img{width:104px!important;height:130px!important}.co .co-bag,.co .co-step{padding:20px!important}}
+@media (min-width:861px){
+  /* Coluna da direita independente: a altura da bolsa não abre vão entre Entrega e Pagamento. */
+  body #checkoutPage.co{grid-template-areas:"head head" "login login" "entrega aside" "pagamento aside" ". aside"!important;grid-template-rows:auto auto auto auto 1fr}
+  .co .co-aside{grid-area:aside;align-self:stretch}
+  .co .co-aside .co-resumo{position:sticky;top:110px}
+}
+@media (max-width:860px){.co .co-aside{display:contents}}
 </style>
 <script src="/cookie-preferences.js?v=20261110-1" defer></script>
 </head>
@@ -729,15 +736,6 @@ html:has(#checkoutPage.co:not(.hidden)),html:has(#checkoutPage.co:not(.hidden)) 
 <section id="loginNotice" class="notice co-notice hidden">
 Para finalizar o aluguel, entre na sua conta. Depois volte ao checkout para continuar.
 <a class="btn" id="loginCheckoutLink" href="/login.html?next=/checkout-aluguel.html">Entrar ou cadastrar</a>
-</section>
-
-<section class="co-bag" aria-label="Sua bolsa">
-<img id="bagImage" alt="">
-<div>
-<h2 id="bagName">Bolsa de luxo</h2>
-<p id="bagDates">Período selecionado</p>
-<p class="co-frete"><span>Entrega <strong id="entregaResumo">-</strong></span><span>Devolução <strong id="devolucaoResumo">-</strong></span></p>
-</div>
 </section>
 
 <section class="co-step" aria-labelledby="coEntregaTitulo">
@@ -808,6 +806,16 @@ Para finalizar o aluguel, entre na sua conta. Depois volte ao checkout para cont
 </div>
 </section>
 
+<aside class="co-aside">
+<section class="co-bag" aria-label="Sua bolsa">
+<img id="bagImage" alt="">
+<div>
+<h2 id="bagName">Bolsa de luxo</h2>
+<p id="bagDates">Período selecionado</p>
+<p class="co-frete"><span>Entrega <strong id="entregaResumo">-</strong></span><span>Devolução <strong id="devolucaoResumo">-</strong></span></p>
+</div>
+</section>
+
 <section class="co-step co-resumo summary" aria-labelledby="coResumoTitulo">
 <h2 class="co-step-title" id="coResumoTitulo">Resumo</h2>
 <div class="line"><span>Aluguel</span><strong id="valorAluguel">R$ 0,00</strong></div>
@@ -854,6 +862,7 @@ e os
 </div>
 <p id="checkoutStatus" class="status"></p>
 </section>
+</aside>
 </main>
 
 <section id="emptyState" class="empty card hidden">
