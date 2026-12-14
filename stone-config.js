@@ -1,7 +1,19 @@
 // Pagamento com a Stone (API Pagar.me v5).
-// Cole aqui a chave PÚBLICA (pk_test_... para testes, pk_... em produção).
-// Enquanto estiver vazia, o site continua usando o Mercado Pago como antes.
-// Nunca coloque a chave secreta (sk_...) neste arquivo: ela fica só no Supabase.
-window.TBR_STONE_PUBLIC_KEY = "";
-// Ambiente das chaves: "teste" ou "producao". Tem que ser o mesmo do segredo STONE_AMBIENTE no Supabase.
-window.TBR_STONE_AMBIENTE = "teste";
+// TBR_STONE_ATIVO = false: o site continua no Mercado Pago para todas as clientes.
+// Para testar a Stone só no seu navegador, abra qualquer página do site com ?stone=1
+// (fica guardado neste navegador; ?stone=0 desliga).
+// Quando o teste der certo, troque TBR_STONE_ATIVO para true.
+// A chave pública (pk_) pode ficar aqui; a secreta (sk_) fica só no Supabase.
+(function(){
+  var ATIVO = false;
+  var CHAVE_PUBLICA = "pk_Zz3NZrxsqZhJN6Gj";
+  var teste = false;
+  try {
+    var q = location.search;
+    if (/[?&]stone=1\b/.test(q)) localStorage.setItem("tbr_stone_teste", "1");
+    if (/[?&]stone=0\b/.test(q)) localStorage.removeItem("tbr_stone_teste");
+    teste = localStorage.getItem("tbr_stone_teste") === "1";
+  } catch (e) {}
+  window.TBR_STONE_PUBLIC_KEY = (ATIVO || teste) ? CHAVE_PUBLICA : "";
+  window.TBR_STONE_AMBIENTE = "producao";
+})();
