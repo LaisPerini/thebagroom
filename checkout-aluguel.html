@@ -577,6 +577,17 @@ transform:rotate(45deg);
 .caucao-cartao .field{margin-bottom:10px}
 
 #parcelasNota{display:block;margin:6px 0 0}
+.parcelas-lista{border:1px solid #ddd4ca;border-radius:12px;overflow:hidden;background:#fff}
+.field .parcela-opcao{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 15px;margin:0;cursor:pointer;border-top:1px solid #eee7df;transition:background .15s;font-size:15px;font-weight:400;letter-spacing:0;text-transform:none;color:#111}
+.parcela-opcao:first-child{border-top:0}
+.parcela-opcao:hover{background:#faf8f5}
+.parcela-opcao input{position:absolute;opacity:0;pointer-events:none}
+.parcela-opcao .parcela-valor{font-size:15px;color:#111}
+.parcela-opcao .parcela-valor b{font-weight:700;margin-right:4px}
+.parcela-opcao .parcela-extra{font-size:13px;color:#8a8178;white-space:nowrap}
+.parcela-opcao .parcela-extra.avista{color:#2f7a4a}
+.parcela-opcao:has(input:checked){background:#f6f2ec;box-shadow:inset 3px 0 0 #111}
+.parcela-opcao:has(input:focus-visible){outline:2px solid #111;outline-offset:-2px}
 .caucao-cartao-linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
   <link rel="stylesheet" href="/luxury-refresh.css?v=20261208-1">
@@ -716,8 +727,8 @@ A caução é uma garantia da locação. Esse valor não será cobrado do seu ca
 </div>
 </div>
 <div class="field">
-<label for="cartaoParcelas">Parcelamento do aluguel</label>
-<select id="cartaoParcelas"><option value="1">1x</option></select>
+<label id="cartaoParcelasTitulo">Escolha as parcelas</label>
+<div id="cartaoParcelas" class="parcelas-lista" role="radiogroup" aria-labelledby="cartaoParcelasTitulo"></div>
 <small id="parcelasNota" class="caucao-cartao-nota"></small>
 </div>
 </section>
@@ -781,7 +792,7 @@ function configurarCaucaoCartao(){
   validade.addEventListener("input", () => { const d = validade.value.replace(/\D/g,"").slice(0,4); validade.value = d.length > 2 ? d.slice(0,2) + "/" + d.slice(2) : d; });
   const cvv = document.getElementById("cartaoCvv");
   cvv.addEventListener("input", () => { cvv.value = cvv.value.replace(/\D/g,"").slice(0,4); });
-  document.getElementById("cartaoParcelas").addEventListener("change", atualizarParcelas);
+  document.getElementById("cartaoParcelas").addEventListener("change", e => { if(e.target?.name === "parcelas"){ parcelaSelecionada = e.target.value; atualizarNotaParcelas(); } });
   carregarParcelamento();
   const observar = new MutationObserver(() => { atualizarCaucaoCartao(); atualizarParcelas(); });
   ["valorCaucao","valorTotal"].forEach(id => observar.observe(document.getElementById(id), { childList:true, characterData:true, subtree:true }));
@@ -804,19 +815,23 @@ function lerCartao(){
 let regrasParcelamento = [{ parcelas: 1, acrescimo_percentual: 0 }];
 function valorDoTexto(texto){ return Number(String(texto||"").replace(/[^\d,]/g,"").replace(",",".")) || 0; }
 function valorParcelado(base, regra){ return Math.round(base * (1 + Number(regra.acrescimo_percentual) / 100) * 100) / 100; }
+let parcelaSelecionada = "1";
 function atualizarParcelas(){
-  const select = document.getElementById("cartaoParcelas");
-  if(!select) return;
+  const lista = document.getElementById("cartaoParcelas");
+  if(!lista) return;
   const base = valorDoTexto(document.getElementById("valorTotal")?.textContent);
-  const escolhida = select.value || "1";
-  select.innerHTML = regrasParcelamento.map(r => {
+  if(!regrasParcelamento.some(r => String(r.parcelas) === parcelaSelecionada)) parcelaSelecionada = "1";
+  lista.innerHTML = regrasParcelamento.map(r => {
     const total = valorParcelado(base, r);
-    const parcela = moeda(total / r.parcelas);
-    const texto = r.parcelas === 1 ? `1x de ${moeda(total)} (à vista)` : `${r.parcelas}x de ${parcela} (total ${moeda(total)}, com acréscimo)`;
-    return `<option value="${r.parcelas}">${texto}</option>`;
+    const extra = r.parcelas === 1 ? `<span class="parcela-extra avista">À vista</span>` : `<span class="parcela-extra">Total ${moeda(total)}</span>`;
+    const marcado = String(r.parcelas) === parcelaSelecionada ? " checked" : "";
+    return `<label class="parcela-opcao"><input type="radio" name="parcelas" value="${r.parcelas}"${marcado}><span class="parcela-valor"><b>${r.parcelas}x</b> ${moeda(total / r.parcelas)}</span>${extra}</label>`;
   }).join("");
-  if([...select.options].some(o => o.value === escolhida)) select.value = escolhida;
-  const regra = regrasParcelamento.find(r => String(r.parcelas) === select.value);
+  atualizarNotaParcelas();
+}
+function atualizarNotaParcelas(){
+  const base = valorDoTexto(document.getElementById("valorTotal")?.textContent);
+  const regra = regrasParcelamento.find(r => String(r.parcelas) === parcelaSelecionada);
   const acrescimo = regra ? valorParcelado(base, regra) - base : 0;
   document.getElementById("parcelasNota").textContent = acrescimo > 0.009 ? `Acréscimo do parcelamento: ${moeda(acrescimo)}, pago junto com as parcelas.` : "";
 }
@@ -828,8 +843,7 @@ async function carregarParcelamento(){
   atualizarParcelas();
 }
 function parcelamentoEscolhido(){
-  const select = document.getElementById("cartaoParcelas");
-  const regra = regrasParcelamento.find(r => String(r.parcelas) === select?.value) || regrasParcelamento[0];
+  const regra = regrasParcelamento.find(r => String(r.parcelas) === parcelaSelecionada) || regrasParcelamento[0];
   return { parcelas: regra.parcelas, valor: valorParcelado(valorDoTexto(document.getElementById("valorTotal")?.textContent), regra) };
 }
 // Cada token vale para uma única cobrança: um para o aluguel e outro para a caução.
