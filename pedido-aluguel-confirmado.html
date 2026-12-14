@@ -268,10 +268,10 @@
   </nav>
 </header>
   <main class="confirmation">
-    <p class="eyebrow">Reserva criada</p>
+    <p class="eyebrow">Pedido recebido</p>
     <h1>Seu aluguel foi iniciado.</h1>
     <p class="intro">
-      Recebemos sua solicitação de aluguel. O próximo passo é acompanhar sua conta para pagamento, análise cadastral e confirmação da reserva.
+      Recebemos o seu pedido. Você acompanha cada etapa em Minha Conta e também recebe as atualizações por e-mail.
     </p>
 
     <div class="summary" id="pedidoResumo">
@@ -316,7 +316,8 @@
       pedidoAtual = pedido;
       document.getElementById('pedidoNumero').innerText = pedido.numero || pedido.pedido_id || 'Pedido criado';
       document.getElementById('pedidoBolsa').innerText = pedido.bolsa || 'Bvlgari Serpenti Micro';
-      document.getElementById('pedidoPeriodo').innerText = `${pedido.data_inicio || ''} até ${pedido.data_fim || ''}`;
+      const dataBR = d => /^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(0,10).split('-').reverse().join('/') : (d || '');
+      document.getElementById('pedidoPeriodo').innerText = `${dataBR(pedido.data_inicio)} a ${dataBR(pedido.data_fim)}`;
       document.getElementById('pedidoTotal').innerText = moeda(pedido.valor_total);
       document.getElementById('pedidoCaucao').innerText = moeda(pedido.valor_caucao);
       if(!window.TBR_STONE_PUBLIC_KEY) document.getElementById('btnPagar').style.display = 'inline-flex';
@@ -341,12 +342,17 @@
       if(data.status === 'aguardando_pagamento'){
         if(window.TBR_STONE_PUBLIC_KEY){
           document.getElementById('pedidoStatus').innerText = 'Pagamento em análise';
+          document.querySelector('.eyebrow').innerText = 'Pagamento em análise';
+          document.querySelector('.intro').innerText = 'Recebemos o seu pedido. A operadora do cartão está analisando o pagamento e, assim que ele for aprovado, você recebe a confirmação por e-mail.';
           document.querySelector('.note').innerText = 'A operadora do cartão está analisando o pagamento. Você recebe a confirmação por e-mail e pode acompanhar em Minha Conta.';
         } else document.getElementById('btnPagar').style.display = 'inline-flex';
       }
       if(window.TBR_STONE_PUBLIC_KEY && data.status === 'pagamento_aprovado' && Number(data.valor_total) > 0){
         document.querySelector('main h1').innerText = 'Pagamento aprovado. Seu aluguel está confirmado.';
+        document.querySelector('.eyebrow').innerText = 'Aluguel confirmado';
+        document.querySelector('.intro').innerText = 'Recebemos o pagamento do seu aluguel. Agora a nossa curadoria prepara a sua bolsa, e você recebe por e-mail cada etapa até a entrega. Tudo também fica registrado em Minha Conta.';
         document.getElementById('pedidoStatus').innerText = 'Pagamento aprovado';
+        document.querySelector('.note').innerText = Number(data.valor_caucao_total) > 0 ? 'A caução não foi cobrada: ela fica apenas reservada no limite do seu cartão e é liberada em até 3 dias úteis após a devolução da bolsa.' : 'As condições do contrato de locação continuam válidas.';
       }
       if(data.status === 'pagamento_aprovado' && Number(data.valor_total) === 0){
         document.querySelector('main h1').innerText = 'Seu aluguel de cortesia foi confirmado.';
