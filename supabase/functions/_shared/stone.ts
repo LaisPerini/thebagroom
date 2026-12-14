@@ -1,7 +1,12 @@
 // Funções comuns da integração Stone (API Pagar.me v5), usadas por
 // stone-checkout, stone-caucao e stone-webhook.
-// Chaves de teste (sk_test_) usam o ambiente de testes da Stone; as reais, o de produção.
-export const stoneApi = (secretKey: string) => secretKey.startsWith("sk_test_") ? "https://sdx-api.pagar.me/core/v5" : "https://api.pagar.me/core/v5";
+// Ambiente: segredo STONE_AMBIENTE = "teste" ou "producao". Sem ele, chaves sk_test_ usam o de testes.
+// (Nem toda chave de teste traz "test" no nome, então prefira definir STONE_AMBIENTE.)
+export const stoneApi = (secretKey: string) => {
+  const amb = (Deno.env.get("STONE_AMBIENTE") ?? "").toLowerCase();
+  const teste = amb ? amb === "teste" : secretKey.startsWith("sk_test_");
+  return teste ? "https://sdx-api.pagar.me/core/v5" : "https://api.pagar.me/core/v5";
+};
 export const soDigitos = (v: unknown) => String(v ?? "").replace(/\D/g, "");
 export const centavos = (v: number) => Math.round(v * 100);
 

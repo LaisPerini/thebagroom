@@ -834,7 +834,8 @@ function parcelamentoEscolhido(){
 }
 // Cada token vale para uma única cobrança: um para o aluguel e outro para a caução.
 async function tokenizarCartao(card){
-  const apiStone = STONE_PUBLIC_KEY.startsWith("pk_test_") ? "https://sdx-api.pagar.me/core/v5" : "https://api.pagar.me/core/v5";
+  const ambienteTeste = window.TBR_STONE_AMBIENTE ? window.TBR_STONE_AMBIENTE === "teste" : STONE_PUBLIC_KEY.startsWith("pk_test_");
+  const apiStone = ambienteTeste ? "https://sdx-api.pagar.me/core/v5" : "https://api.pagar.me/core/v5";
   const res = await fetch(`${apiStone}/tokens?appId=${encodeURIComponent(STONE_PUBLIC_KEY)}`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "card", card })
   });
