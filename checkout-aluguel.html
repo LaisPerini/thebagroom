@@ -591,6 +591,84 @@ transform:rotate(45deg);
 .caucao-cartao-linha{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
   <link rel="stylesheet" href="/luxury-refresh.css?v=20261208-1">
+<style id="checkout-v2">
+/* Checkout v2: página editorial, sem caixas; passos numerados (só os visíveis contam). */
+body #checkoutPage.co{width:min(1120px,calc(100% - 40px));margin:28px auto 80px;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"head head" "login login" "entrega bag" "entrega resumo" "pagamento resumo";column-gap:72px;align-items:start;counter-reset:passo;color:var(--tbr-ink,#171613);overflow-x:clip}
+body #checkoutPage.co.hidden{display:none}
+.co .co-head{grid-area:head;padding:8px 0 28px;border-bottom:1px solid var(--tbr-line,#dedbd4);margin-bottom:8px}
+.co .co-back{display:inline-block;margin-bottom:22px;font-size:13px;color:var(--tbr-muted,#57534d);text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:1px}
+.co .co-back::before{content:"‹ ";}
+.co .co-head h1{font-family:var(--tbr-serif);font-weight:400!important;font-size:clamp(34px,5vw,52px)!important;line-height:1.05!important;letter-spacing:-.01em;margin:0 0 10px!important;text-align:left!important}
+.co .co-lead{font-size:15px!important;line-height:1.6!important;color:var(--tbr-muted,#57534d)!important;margin:0!important;max-width:46ch}
+.co .co-notice{grid-area:login;margin:18px 0 0;padding:18px;border:1px solid var(--tbr-sand,#e8e1d7);background:var(--tbr-paper,#fffefa);font-size:14px;line-height:1.55}
+.co .co-notice .btn{display:block;margin-top:14px}
+.co .co-bag{grid-area:bag;display:grid;grid-template-columns:88px 1fr;gap:16px;align-items:center;padding:24px 0;border-bottom:1px solid var(--tbr-line,#dedbd4)}
+.co .co-bag img{width:88px;height:110px;object-fit:cover;background:var(--tbr-stone,#f3f1ec)}
+.co .co-bag h2{font-family:var(--tbr-serif);font-weight:400!important;font-size:22px!important;line-height:1.15!important;margin:0 0 6px!important}
+.co .co-bag p{margin:0;font-size:13px;color:var(--tbr-muted,#57534d);line-height:1.5}
+.co .co-frete{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px!important}
+.co .co-frete strong{font-weight:500;color:var(--tbr-ink,#171613)}
+.co .co-step{padding:26px 0 30px;border-bottom:1px solid var(--tbr-line,#dedbd4)}
+.co .co-step:not(.hidden){counter-increment:passo}
+.co section[aria-labelledby="coEntregaTitulo"]{grid-area:entrega}
+.co #caucaoCartao{grid-area:pagamento}
+.co .co-resumo{grid-area:resumo;border-bottom:0;align-self:start;position:sticky;top:120px}
+@media (max-width:860px){.co .co-resumo{position:static}}
+.co .co-step-title{display:flex;align-items:baseline;gap:12px;font-family:var(--tbr-serif)!important;font-weight:400!important;font-size:26px!important;line-height:1.1!important;margin:0 0 18px!important;color:var(--tbr-ink,#171613)}
+.co .co-step-title::before{content:counter(passo);font-family:var(--tbr-sans);font-size:12px;font-weight:500;width:26px;height:26px;border:1px solid var(--tbr-ink,#171613);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;transform:translateY(-3px)}
+.co .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.co .field{margin:0 0 14px}
+.co .form-grid .field{margin:0}
+.co .field label{display:block;margin:0 0 6px!important;font-size:12px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;color:var(--tbr-muted,#57534d)!important}
+.co .field input{width:100%;height:48px;border:1px solid var(--tbr-line,#dedbd4)!important;border-radius:0!important;background:var(--tbr-paper,#fffefa)!important;padding:0 14px!important;font:400 16px/1 var(--tbr-sans)!important;color:var(--tbr-ink,#171613)}
+.co .field input:focus{outline:none;border-color:var(--tbr-ink,#171613)!important;box-shadow:0 0 0 1px var(--tbr-ink,#171613)}
+.co .field input::placeholder{color:#a8a39b}
+.co .caucao-cartao{margin:0!important}
+.co .caucao-cartao-linha{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.co .co-pickup{margin:0;font-size:14px;line-height:1.6;color:var(--tbr-muted,#57534d)}
+.co .parcelas-lista{border-radius:0!important;border-color:var(--tbr-line,#dedbd4)!important;background:var(--tbr-paper,#fffefa)!important}
+.co .field .parcela-opcao{padding:15px 14px}
+.co .field .parcela-opcao:has(input:checked){background:var(--tbr-stone,#f3f1ec)}
+.co .line{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border:0!important;font-size:14px;color:var(--tbr-muted,#57534d)}
+.co .line strong{font-weight:500;color:var(--tbr-ink,#171613)}
+.co .line.total{margin-top:10px;padding-top:16px;border-top:1px solid var(--tbr-line,#dedbd4)!important;font-size:15px;color:var(--tbr-ink,#171613)}
+.co .line.total strong{font-family:var(--tbr-serif);font-weight:400;font-size:28px}
+.co .co-caucao{align-items:flex-start}
+.co .co-caucao-valor{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.co .co-caucao-valor small{font-size:12px;color:var(--tbr-muted,#57534d)}
+.co .line-label{display:inline-flex;align-items:center;gap:8px}
+.co .info-button{width:20px!important;height:20px!important;border-radius:50%!important;border:1px solid var(--tbr-muted,#57534d)!important;background:transparent!important;color:var(--tbr-muted,#57534d)!important;font-size:11px!important;line-height:1!important;padding:0!important;cursor:pointer}
+.co .co-cupom{margin:6px 0 4px}
+.co .co-cupom summary{cursor:pointer;list-style:none;font-size:14px;color:var(--tbr-ink,#171613);text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.co .co-cupom summary::-webkit-details-marker{display:none}
+.co .co-cupom-campo{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}
+.co .co-cupom-campo input{height:46px;border:1px solid var(--tbr-line,#dedbd4);border-radius:0;background:var(--tbr-paper,#fffefa);padding:0 12px;font:400 16px var(--tbr-sans);min-width:0}
+.co .co-cupom-campo .btn{height:46px!important;margin:0!important;padding:0 18px!important;width:auto!important}
+.co .status{font-size:13px;line-height:1.5;margin-top:8px}
+.co .legal-accept{display:flex;gap:12px;align-items:flex-start;margin:22px 0 18px!important;font-size:13px!important;line-height:1.55!important;letter-spacing:0!important;text-transform:none!important;font-weight:400!important;color:var(--tbr-muted,#57534d)!important}
+.co .legal-accept a{color:var(--tbr-ink,#171613);text-underline-offset:3px}
+.co .legal-accept input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:var(--tbr-ink,#171613)}
+.co .actions{display:block;margin:0}
+.co .actions .btn,.co .co-notice .btn{width:100%;height:54px;display:flex;align-items:center;justify-content:center;border-radius:0!important;background:var(--tbr-ink,#171613)!important;color:#fff!important;border:0!important;font:500 13px var(--tbr-sans)!important;letter-spacing:.16em!important;text-transform:uppercase}
+.co .co-notice .btn{height:48px}
+.co .line.hidden,.co .hidden{display:none!important}
+body #checkoutPage.co{row-gap:0!important}
+.co .caucao-cartao{border-top:0!important;padding-top:26px!important}
+.co .field .parcela-opcao{display:flex!important;justify-content:space-between;align-items:center;position:relative;margin:0!important;font-size:15px!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;color:var(--tbr-ink,#171613)!important}
+.co .parcela-opcao input{left:0;top:0}
+.co .info-button{flex:none;min-width:20px;max-width:20px;min-height:20px;max-height:20px;display:inline-flex!important;align-items:center;justify-content:center}
+.co .form-grid .field.full{grid-column:1 / -1}
+.co .legal-accept{border:0!important;padding:0!important}
+.co .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:860px){
+  body #checkoutPage.co{width:calc(100% - 40px);margin:18px auto 56px;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "login" "bag" "entrega" "pagamento" "resumo";column-gap:0}
+  .co .co-head{padding:4px 0 22px}
+  .co .co-head h1{font-size:36px!important}
+  .co .co-bag{padding:20px 0;grid-template-columns:76px 1fr}
+  .co .co-bag img{width:76px;height:96px}
+  .co .co-step-title{font-size:24px!important}
+}
+</style>
 <script src="/cookie-preferences.js?v=20261110-1" defer></script>
 </head>
 
@@ -614,28 +692,31 @@ transform:rotate(45deg);
   </nav>
 </header>
 
-<main id="checkoutPage" class="page hidden">
-<section class="card">
-<p class="eyebrow">Checkout de aluguel</p>
-<h1>Finalize seu aluguel.</h1>
-<p class="lead">
-Confira o período, informe o endereço de entrega e o cartão de crédito. O aluguel pode ser pago em até 3x e a caução fica apenas pré-autorizada.
-</p>
+<main id="checkoutPage" class="page co hidden">
+<header class="co-head">
+<a class="co-back" id="voltarParaBolsa" href="/aluguel.html">Voltar para a bolsa</a>
+<h1>Finalize seu aluguel</h1>
+<p class="lead co-lead">Confira os dados, informe o endereço e pague com cartão de crédito.</p>
+</header>
 
-<section id="loginNotice" class="notice hidden">
+<section id="loginNotice" class="notice co-notice hidden">
 Para finalizar o aluguel, entre na sua conta. Depois volte ao checkout para continuar.
-<div style="margin-top:12px;">
-<a class="btn secondary" id="loginCheckoutLink" href="/login.html?next=/checkout-aluguel.html">Entrar ou cadastrar</a>
+<a class="btn" id="loginCheckoutLink" href="/login.html?next=/checkout-aluguel.html">Entrar ou cadastrar</a>
+</section>
+
+<section class="co-bag" aria-label="Sua bolsa">
+<img id="bagImage" alt="">
+<div>
+<h2 id="bagName">Bolsa de luxo</h2>
+<p id="bagDates">Período selecionado</p>
+<p class="co-frete"><span>Entrega <strong id="entregaResumo">-</strong></span><span>Devolução <strong id="devolucaoResumo">-</strong></span></p>
 </div>
 </section>
 
-<section id="addressSection">
-<h2>Endereço de entrega</h2>
+<section class="co-step" aria-labelledby="coEntregaTitulo">
+<h2 class="co-step-title" id="coEntregaTitulo">Entrega</h2>
+<div id="addressSection">
 <div class="form-grid">
-<div class="field full">
-<label for="nomeDestinatario">Nome do destinatário</label>
-<input id="nomeDestinatario" autocomplete="name">
-</div>
 <div class="field">
 <label for="cep">CEP</label>
 <input id="cep" autocomplete="postal-code" inputmode="numeric" maxlength="9" placeholder="00000-000">
@@ -650,11 +731,11 @@ Para finalizar o aluguel, entre na sua conta. Depois volte ao checkout para cont
 </div>
 <div class="field">
 <label for="numero">Número</label>
-<input id="numero">
+<input id="numero" inputmode="numeric">
 </div>
 <div class="field">
 <label for="complemento">Complemento</label>
-<input id="complemento">
+<input id="complemento" placeholder="Opcional">
 </div>
 <div class="field">
 <label for="bairro">Bairro</label>
@@ -664,49 +745,17 @@ Para finalizar o aluguel, entre na sua conta. Depois volte ao checkout para cont
 <label for="cidade">Cidade</label>
 <input id="cidade" autocomplete="address-level2">
 </div>
+<div class="field full">
+<label for="nomeDestinatario">Quem vai receber</label>
+<input id="nomeDestinatario" autocomplete="name">
 </div>
+</div>
+</div>
+<p id="pickupNotice" class="co-pickup hidden">Você escolheu retirar a bolsa no showroom, então não precisa informar endereço.</p>
 </section>
 
-<section id="pickupNotice" class="notice hidden">
-Entrega selecionada como retirada no showroom. O endereço de entrega não é obrigatório para finalizar este aluguel.
-</section>
-</section>
-
-<aside class="card summary">
-<div class="bag">
-<img id="bagImage" alt="">
-<div>
-<h3 id="bagName">Bolsa de luxo</h3>
-<p id="bagDates">Período selecionado</p>
-</div>
-</div>
-
-<div class="line"><span>Aluguel</span><strong id="valorAluguel">R$ 0,00</strong></div>
-<div class="line"><span>Frete</span><strong id="valorFrete">R$ 0,00</strong></div>
-<div class="field" style="margin:16px 0;">
-<label for="cupomCodigo">Cupom de desconto</label>
-<input id="cupomCodigo" placeholder="Digite seu código" autocomplete="off" maxlength="40">
-<button id="aplicarCupom" class="btn secondary" type="button" style="margin-top:8px;" onclick="aplicarCupomAluguel()">Aplicar cupom</button>
-<p id="cupomStatus" class="status" role="status"></p>
-</div>
-<div id="linhaDesconto" class="line hidden"><span>Desconto no aluguel</span><strong id="valorDesconto">R$ 0,00</strong></div>
-<div class="line total"><span>Total agora</span><strong id="valorTotal">R$ 0,00</strong></div>
-<div class="line">
-<span class="line-label">
-Caução
-<span class="info-wrap">
-<button class="info-button" type="button" aria-label="O que é a caução?">?</button>
-<span class="info-popover" role="tooltip">
-<strong>O que é a caução?</strong>
-É uma garantia da locação e não é cobrada. Fazemos apenas uma pré-autorização: o valor fica reservado no limite do seu cartão, como no aluguel de carro ou na reserva de hotel, por isso é preciso ter limite para o aluguel e para a caução no mesmo cartão. No app do banco, a reserva pode aparecer como uma compra de TBAG.CAUCAO, mas não entra na fatura. Liberamos a reserva em até 3 dias úteis após a devolução e a inspeção da bolsa; o banco pode levar alguns dias para mostrar a liberação. Só em caso de dano, falta de item ou atraso usamos parte ou todo o valor, sempre avisando antes, como prevê o contrato.
-<b>Você pagará hoje apenas o valor do aluguel.</b>
-</span>
-</span>
-</span>
-<strong id="valorCaucao">R$ 1.000,00</strong>
-</div>
-<section id="caucaoCartao" class="caucao-cartao hidden" aria-labelledby="caucaoCartaoTitulo">
-<h3 id="caucaoCartaoTitulo" class="caucao-cartao-titulo">Cartão de crédito</h3>
+<section id="caucaoCartao" class="co-step caucao-cartao hidden" aria-labelledby="caucaoCartaoTitulo">
+<h2 id="caucaoCartaoTitulo" class="co-step-title caucao-cartao-titulo">Pagamento</h2>
 <div class="field">
 <label for="cartaoNumero">Número do cartão de crédito</label>
 <input id="cartaoNumero" inputmode="numeric" autocomplete="cc-number" maxlength="23" placeholder="0000 0000 0000 0000">
@@ -726,30 +775,57 @@ Caução
 </div>
 </div>
 <div class="field">
-<label id="cartaoParcelasTitulo">Escolha as parcelas</label>
+<label id="cartaoParcelasTitulo">Parcelas</label>
 <div id="cartaoParcelas" class="parcelas-lista" role="radiogroup" aria-labelledby="cartaoParcelasTitulo"></div>
 <small id="parcelasNota" class="caucao-cartao-nota"></small>
 </div>
 </section>
-<div class="line"><span>Entrega</span><strong id="entregaResumo">-</strong></div>
-<div class="line"><span>Devolução</span><strong id="devolucaoResumo">-</strong></div>
+
+<section class="co-step co-resumo summary" aria-labelledby="coResumoTitulo">
+<h2 class="co-step-title" id="coResumoTitulo">Resumo</h2>
+<div class="line"><span>Aluguel</span><strong id="valorAluguel">R$ 0,00</strong></div>
+<div class="line"><span>Frete</span><strong id="valorFrete">R$ 0,00</strong></div>
+<div id="linhaDesconto" class="line hidden"><span>Desconto no aluguel</span><strong id="valorDesconto">R$ 0,00</strong></div>
+<details class="co-cupom">
+<summary>Tem um cupom de desconto?</summary>
+<div class="co-cupom-campo">
+<label class="sr-only" for="cupomCodigo">Cupom de desconto</label>
+<input id="cupomCodigo" placeholder="Digite o código" autocomplete="off" maxlength="40">
+<button id="aplicarCupom" class="btn secondary" type="button" onclick="aplicarCupomAluguel()">Aplicar</button>
+</div>
+<p id="cupomStatus" class="status" role="status"></p>
+</details>
+<div class="line total"><span>Total agora</span><strong id="valorTotal">R$ 0,00</strong></div>
+<div class="line co-caucao">
+<span class="line-label">
+Caução
+<span class="info-wrap">
+<button class="info-button" type="button" aria-label="O que é a caução?">?</button>
+<span class="info-popover" role="tooltip">
+<strong>O que é a caução?</strong>
+É uma garantia da locação e não é cobrada. Fazemos apenas uma pré-autorização: o valor fica reservado no limite do seu cartão, como no aluguel de carro ou na reserva de hotel, por isso é preciso ter limite para o aluguel e para a caução no mesmo cartão. No app do banco, a reserva pode aparecer como uma compra de TBAG.CAUCAO, mas não entra na fatura. Liberamos a reserva em até 3 dias úteis após a devolução e a inspeção da bolsa; o banco pode levar alguns dias para mostrar a liberação. Só em caso de dano, falta de item ou atraso usamos parte ou todo o valor, sempre avisando antes, como prevê o contrato.
+<b>Você pagará hoje apenas o valor do aluguel.</b>
+</span>
+</span>
+</span>
+<span class="co-caucao-valor"><strong id="valorCaucao">R$ 1.000,00</strong><small>reservada, não cobrada</small></span>
+</div>
 
 <label class="legal-accept" for="aceiteTermosContrato">
 <input id="aceiteTermosContrato" type="checkbox">
 <span>
 Li e concordo com o
 <a href="https://www.thebagroom.com.br/contrato-aluguel" target="_blank" rel="noopener">Contrato de Locação</a>
-e
+e os
 <a href="/termos-de-uso.html" target="_blank" rel="noopener">Termos de Uso</a>.
 </span>
 </label>
 
 <div class="actions">
 <button class="btn" id="finalizarBtn" onclick="finalizarAluguel()">Finalizar aluguel</button>
-<a class="btn secondary" id="voltarParaBolsa" href="/aluguel.html">Voltar para a bolsa</a>
 </div>
 <p id="checkoutStatus" class="status"></p>
-</aside>
+</section>
 </main>
 
 <section id="emptyState" class="empty card hidden">
@@ -784,7 +860,7 @@ function atualizarCaucaoCartao(){
 function configurarCaucaoCartao(){
   if(!stoneAtivo()) return;
   const lead = document.querySelector(".lead");
-  if(lead) lead.textContent = "Confira o período, informe o endereço de entrega e o cartão de crédito. O aluguel pode ser pago em até 3x e a caução fica apenas pré-autorizada.";
+  
   const numero = document.getElementById("cartaoNumero");
   numero.addEventListener("input", () => { numero.value = numero.value.replace(/\D/g,"").slice(0,19).replace(/(\d{4})(?=\d)/g,"$1 "); });
   const validade = document.getElementById("cartaoValidade");
@@ -1299,7 +1375,7 @@ p_codigo: document.getElementById("cupomCodigo").value.trim() || null
 
 if(error) throw error;
 
-const resumoPedido = { ...pedido, freteIda: checkout.freteIda, freteVolta: checkout.freteVolta };
+const resumoPedido = { ...pedido, bolsa: pedido.bolsa || checkout.bolsaNome, imagem: checkout.imagem || null, freteIda: checkout.freteIda, freteVolta: checkout.freteVolta };
 localStorage.setItem("ultimoPedidoAluguelTheBagRoom", JSON.stringify(resumoPedido));
 
 if(stoneAtivo()) setStatus("Processando o pagamento. Não feche esta página...");
