@@ -6,6 +6,7 @@
 // Entrada (POST JSON): { pedido_id, aceite_contrato, card_token_aluguel, card_token_caucao, parcelas, valor_cobrado_esperado }
 // Parcelamento: até 3x, com o acréscimo (tabela config_parcelamento) pago pela cliente.
 // A caução é sempre pré-autorizada em 1x.
+// Nome na fatura (máx. 13 caracteres): caução "BAGROOMCAUCAO", aluguel "BAGROOMALUG".
 // Os tokens são gerados no navegador com a chave pública; o número do cartão
 // nunca chega a esta função. São dois tokens porque cada um vale para uma única cobrança.
 //
@@ -112,7 +113,7 @@ serve(async (req) => {
       const r = await stone(secretKey, "/orders", "POST", {
         code: codigo, customer,
         items: [{ amount: centavos(valorCaucao), description: `Caução — ${bolsaNome}`.slice(0, 256), quantity: 1, code: "caucao" }],
-        payments: [{ payment_method: "credit_card", credit_card: { installments: 1, statement_descriptor: "THEBAGROOM", operation_type: "auth_only", card_token: card_token_caucao, card: { billing_address: billing } } }],
+        payments: [{ payment_method: "credit_card", credit_card: { installments: 1, statement_descriptor: "BAGROOMCAUCAO", operation_type: "auth_only", card_token: card_token_caucao, card: { billing_address: billing } } }],
         metadata: { pedido_id: pedido.id, tipo: "caucao", caucao_id: linha.id },
       }, `caucao-${linha.id}`);
       const charge = r.data?.charges?.[0];
@@ -138,7 +139,7 @@ serve(async (req) => {
     const r = await stone(secretKey, "/orders", "POST", {
       code: codigo, customer,
       items: [{ amount: centavos(valorCobrado), description: (`Aluguel — ${bolsaNome}` + (acrescimo > 0 ? ` (${parcelas}x, com acréscimo do parcelamento)` : "")).slice(0, 256), quantity: 1, code: "aluguel" }],
-      payments: [{ payment_method: "credit_card", credit_card: { installments: parcelas, statement_descriptor: "THEBAGROOM", operation_type: "auth_and_capture", card_token: card_token_aluguel, card: { billing_address: billing } } }],
+      payments: [{ payment_method: "credit_card", credit_card: { installments: parcelas, statement_descriptor: "BAGROOMALUG", operation_type: "auth_and_capture", card_token: card_token_aluguel, card: { billing_address: billing } } }],
       metadata: { pedido_id: pedido.id, tipo: "aluguel", parcelas, acrescimo },
     }, `aluguel-${pedido.id}-${crypto.randomUUID()}`);
     const charge = r.data?.charges?.[0];
