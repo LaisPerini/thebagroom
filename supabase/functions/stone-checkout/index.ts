@@ -6,7 +6,8 @@
 // Entrada (POST JSON): { pedido_id, aceite_contrato, card_token_aluguel, card_token_caucao, parcelas, valor_cobrado_esperado }
 // Parcelamento: até 3x, com o acréscimo (tabela config_parcelamento) pago pela cliente.
 // A caução é sempre pré-autorizada em 1x.
-// Nome na fatura (máx. 13 caracteres): caução "BAGROOMCAUCAO", aluguel "BAGROOMALUG".
+// Nome na fatura (máx. 13 caracteres): caução "TBAG.CAUCAO", aluguel "TBAG.ALUGUEL".
+// Se a Stone recusar o ponto no nome, o pedido é refeito uma vez com espaço no lugar.
 // Os tokens são gerados no navegador com a chave pública; o número do cartão
 // nunca chega a esta função. São dois tokens porque cada um vale para uma única cobrança.
 //
@@ -25,6 +26,18 @@ const contratoAluguelVersao = "2026-07-02";
 const contratoAluguelUrl = `${siteUrl}/contrato-aluguel.html`;
 const termosUsoUrl = `${siteUrl}/termos-de-uso.html`;
 const textoAceiteContrato = "Li e concordo com o Contrato de Locação e Termos de Uso.";
+
+// Cria o pedido na Stone; se o nome da fatura for recusado, tenta de novo com espaço no lugar do ponto.
+async function criarPedidoStone(order: any, idem: string) {
+  let r = await stone(secretKey, "/orders", "POST", order, idem);
+  if (!r.ok && (r.status === 400 || r.status === 422) && /statement_descriptor/i.test(JSON.stringify(r.data ?? ""))) {
+    const cc = order.payments[0].credit_card;
+    cc.statement_descriptor = String(cc.statement_descriptor).replace(/\./g, " ");
+    console.error("Stone recusou o nome da fatura; refazendo com", cc.statement_descriptor);
+    r = await stone(secretKey, "/orders", "POST", order, `${idem}-sd`);
+  }
+  return r;
+}
 
 function json(body: unknown, status = 200) { return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } }); }
 function getClientIp(req: Request) { return (req.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || ""; }
@@ -110,10 +123,10 @@ serve(async (req) => {
         .insert({ pedido_id: pedido.id, provider: "stone", status: "aguardando_autorizacao", valor: valorCaucao }).select("id").single();
       if (insErr || !linha) return json({ error: "caucao_ja_em_andamento" }, 409);
 
-      const r = await stone(secretKey, "/orders", "POST", {
+      const r = await criarPedidoStone({
         code: codigo, customer,
         items: [{ amount: centavos(valorCaucao), description: `Caução — ${bolsaNome}`.slice(0, 256), quantity: 1, code: "caucao" }],
-        payments: [{ payment_method: "credit_card", credit_card: { installments: 1, statement_descriptor: "BAGROOMCAUCAO", operation_type: "auth_only", card_token: card_token_caucao, card: { billing_address: billing } } }],
+        payments: [{ payment_method: "credit_card", credit_card: { installments: 1, statement_descriptor: "TBAG.CAUCAO", operation_type: "auth_only", card_token: card_token_caucao, card: { billing_address: billing } } }],
         metadata: { pedido_id: pedido.id, tipo: "caucao", caucao_id: linha.id },
       }, `caucao-${linha.id}`);
       const charge = r.data?.charges?.[0];
@@ -136,10 +149,10 @@ serve(async (req) => {
     }
 
     // 2) Aluguel: cobrança à vista.
-    const r = await stone(secretKey, "/orders", "POST", {
+    const r = await criarPedidoStone({
       code: codigo, customer,
       items: [{ amount: centavos(valorCobrado), description: (`Aluguel — ${bolsaNome}` + (acrescimo > 0 ? ` (${parcelas}x, com acréscimo do parcelamento)` : "")).slice(0, 256), quantity: 1, code: "aluguel" }],
-      payments: [{ payment_method: "credit_card", credit_card: { installments: parcelas, statement_descriptor: "BAGROOMALUG", operation_type: "auth_and_capture", card_token: card_token_aluguel, card: { billing_address: billing } } }],
+      payments: [{ payment_method: "credit_card", credit_card: { installments: parcelas, statement_descriptor: "TBAG.ALUGUEL", operation_type: "auth_and_capture", card_token: card_token_aluguel, card: { billing_address: billing } } }],
       metadata: { pedido_id: pedido.id, tipo: "aluguel", parcelas, acrescimo },
     }, `aluguel-${pedido.id}-${crypto.randomUUID()}`);
     const charge = r.data?.charges?.[0];
