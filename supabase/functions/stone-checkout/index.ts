@@ -148,6 +148,7 @@ serve(async (req) => {
       }).eq("id", linha.id);
       if (!autorizada) {
         console.error("Stone caução recusada", r.status, tx?.status, "antifraude:", tx?.antifraud_response?.status ?? null, tx?.acquirer_message, JSON.stringify(r.data?.errors ?? r.data?.message ?? null).slice(0, 800));
+        await supabase.rpc("tbr_cancelar_pedido_nao_pago", { p_pedido_id: pedido.id, p_motivo: "Caução não aprovada; pedido cancelado e data liberada para nova tentativa" });
         return json({ error: "caucao_recusada" }, 402);
       }
       caucao = { id: linha.id, chargeId: charge?.id ?? null };
@@ -181,6 +182,7 @@ serve(async (req) => {
       if (!c.ok) console.error("Stone: falha ao cancelar caução após recusa", c.status);
     }
     console.error("Stone aluguel recusado", r.status, status, "antifraude:", charge?.last_transaction?.antifraud_response?.status ?? null, charge?.last_transaction?.acquirer_message, JSON.stringify(r.data?.errors ?? r.data?.message ?? null).slice(0, 800));
+    await supabase.rpc("tbr_cancelar_pedido_nao_pago", { p_pedido_id: pedido.id, p_motivo: "Pagamento não aprovado; pedido cancelado e data liberada para nova tentativa" });
     return json({ error: "pagamento_recusado" }, 402);
   } catch (error) {
     console.error(error);
