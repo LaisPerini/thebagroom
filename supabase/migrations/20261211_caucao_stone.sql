@@ -47,7 +47,7 @@ create or replace function public.tbr_processar_pagamento_stone(p_charge jsonb)
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare p public.aluguel_pedidos; e public.tbr_webhook_pagamentos;
  pid uuid; chid text; chave text; estado text; evento_em timestamptz; v_valor numeric; financeiro public.pagamento_status;
- resultado text:='processado'; registro uuid; count_matches integer;
+ resultado text:='processado'; registro uuid; count_matches integer; era_aprovado boolean:=false;
 begin
  chid:=p_charge->>'id'; estado:=p_charge->>'status';
  pid:=nullif(p_charge->>'pedido_id','')::uuid;
@@ -69,7 +69,9 @@ begin
   select count(*) into count_matches from public.pagamentos_aluguel where provider='stone' and provider_payment_id=chid;
   if count_matches>1 then resultado:='revisao_registros_duplicados';
   else
-   select id into registro from public.pagamentos_aluguel where provider='stone' and provider_payment_id=chid;
+   select id, (status='aprovado' or paid_at is not null) into registro, era_aprovado from public.pagamentos_aluguel where provider='stone' and provider_payment_id=chid;
+   -- Cancelamento depois de pago é estorno (a Stone devolve "canceled" no estorno de cartão).
+   if estado='canceled' and coalesce(era_aprovado,false) then financeiro:='estornado'; end if;
    if registro is not null and exists(select 1 from public.pagamentos_aluguel where id=registro and pedido_id<>pid) then raise exception 'payment_reference_conflict'; end if;
    if registro is null then
     insert into public.pagamentos_aluguel(pedido_id,provider,provider_payment_id,status,valor,moeda,paid_at,raw_response)
@@ -85,7 +87,7 @@ begin
      insert into public.aluguel_status_historico(pedido_id,status_anterior,status_novo,observacao) values(pid,p.status,'pagamento_aprovado','Pagamento aprovado pela Stone');
     elsif p.status='cancelado' or p.status='aguardando_pagamento' then resultado:='revisao_aprovacao_sem_reserva';
     else resultado:='financeiro_atualizado_sem_regredir_pedido'; end if;
-   elsif estado in ('refunded','chargedback') then resultado:='revisao_estorno'; end if;
+   elsif estado in ('refunded','chargedback') or (estado='canceled' and coalesce(era_aprovado,false)) then resultado:='revisao_estorno'; end if;
   end if;
  end if;
  if resultado like 'revisao_%' and (e.payment_id is null or e.resultado<>resultado) then
