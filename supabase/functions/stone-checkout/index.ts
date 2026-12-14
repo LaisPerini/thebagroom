@@ -92,7 +92,9 @@ serve(async (req) => {
     if (!Number.isInteger(parcelas) || parcelas < 1 || parcelas > 3) return json({ error: "parcelas_invalidas" }, 400);
     const { data: regra } = await supabase.from("config_parcelamento").select("acrescimo_percentual,ativo").eq("parcelas", parcelas).maybeSingle();
     if (!regra?.ativo || regra.acrescimo_percentual === null) return json({ error: "parcelas_invalidas" }, 400);
-    const valorCobrado = Math.round(valorTotal * (1 + Number(regra.acrescimo_percentual) / 100) * 100) / 100;
+    // Arredonda para cima (centavo): o acréscimo nunca some em valores pequenos. Mesma conta do checkout.
+    const pctAcrescimo = Number(regra.acrescimo_percentual) || 0;
+    const valorCobrado = pctAcrescimo > 0 ? Math.ceil(valorTotal * (1 + pctAcrescimo / 100) * 100 - 1e-6) / 100 : Math.round(valorTotal * 100) / 100;
     const acrescimo = Math.round((valorCobrado - valorTotal) * 100) / 100;
     if (valor_cobrado_esperado !== undefined && Math.abs(Number(valor_cobrado_esperado) - valorCobrado) > 0.009) return json({ error: "valor_parcelado_mudou" }, 409);
     const { error: parcErr } = await supabase.from("aluguel_pedidos").update({ parcelas, valor_acrescimo_parcelamento: acrescimo }).eq("id", pedido.id).eq("status", "aguardando_pagamento");

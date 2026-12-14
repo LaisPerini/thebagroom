@@ -916,7 +916,8 @@ function lerCartao(){
 // o acréscimo de 2x e 3x é pago pela cliente.
 let regrasParcelamento = [{ parcelas: 1, acrescimo_percentual: 0 }];
 function valorDoTexto(texto){ return Number(String(texto||"").replace(/[^\d,]/g,"").replace(",",".")) || 0; }
-function valorParcelado(base, regra){ return Math.round(base * (1 + Number(regra.acrescimo_percentual) / 100) * 100) / 100; }
+// Arredonda para cima (centavo), para o acréscimo nunca sumir em valores pequenos. Mesma conta do servidor.
+function valorParcelado(base, regra){ const p = Number(regra.acrescimo_percentual) || 0; return p > 0 ? Math.ceil(base * (1 + p / 100) * 100 - 1e-6) / 100 : Math.round(base * 100) / 100; }
 let parcelaSelecionada = "1";
 function atualizarParcelas(){
   const lista = document.getElementById("cartaoParcelas");
