@@ -5,7 +5,7 @@
 // Quando o teste der certo, troque TBR_STONE_ATIVO para true.
 // A chave pública (pk_) pode ficar aqui; a secreta (sk_) fica só no Supabase.
 (function(){
-  var ATIVO = false;
+  var ATIVO = true;
   var CHAVE_PUBLICA = "pk_Zz3NZrxsqZhJN6Gj";
   var teste = false;
   try {
