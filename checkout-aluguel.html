@@ -668,6 +668,28 @@ body #checkoutPage.co{row-gap:0!important}
   .co .co-bag img{width:76px;height:96px}
   .co .co-step-title{font-size:24px!important}
 }
+
+/* v2b: etapas no topo (como Hermès), blocos em tom papel sobre fundo pedra, foto maior, sem números nos títulos */
+html:has(#checkoutPage.co:not(.hidden)),html:has(#checkoutPage.co:not(.hidden)) body{background:#efebe4!important}
+.tbr-passos{list-style:none;margin:26px 0 8px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);position:relative}
+.tbr-passos::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:#bdb7ad}
+.tbr-passos li{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding-top:0;font:500 11px var(--tbr-sans,'Inter',Arial,sans-serif);letter-spacing:.16em;text-transform:uppercase;color:#8b857c}
+.tbr-passos li::before{content:"";width:13px;height:13px;border-radius:50%;border:1px solid #8b857c;background:#efebe4;position:relative;z-index:1}
+.tbr-passos li.feito::before,.tbr-passos li.atual::before{background:var(--tbr-ink,#171613);border-color:var(--tbr-ink,#171613)}
+.tbr-passos li.atual{color:var(--tbr-ink,#171613)}
+.tbr-passos li.feito a{color:var(--tbr-ink,#171613);text-decoration:none}
+.co .co-head{border-bottom:0!important;padding-bottom:14px!important;margin-bottom:0!important}
+.co .co-head h1{margin-top:18px!important}
+.co .co-step-title::before{display:none!important}
+.co .co-bag,.co .co-step{background:#fcfbf8;padding:22px!important;margin:0 0 12px!important;border:0!important}
+.co .co-bag{grid-template-columns:120px 1fr!important;gap:20px!important;align-items:start!important}
+.co .co-bag img{width:120px!important;height:150px!important;object-fit:cover}
+.co .co-bag h2{font-size:24px!important;margin-top:4px!important}
+.co .co-step-title{font-size:24px!important;margin-bottom:16px!important}
+.co .field input,.co .co-cupom-campo input,.co .parcelas-lista{background:#fff!important}
+.co .line.total{border-top-color:var(--tbr-line,#dedbd4)!important}
+@media (min-width:861px){.co .co-resumo{top:110px}}
+@media (max-width:860px){.co .co-bag{grid-template-columns:104px 1fr!important}.co .co-bag img{width:104px!important;height:130px!important}.co .co-bag,.co .co-step{padding:20px!important}}
 </style>
 <script src="/cookie-preferences.js?v=20261110-1" defer></script>
 </head>
@@ -695,6 +717,11 @@ body #checkoutPage.co{row-gap:0!important}
 <main id="checkoutPage" class="page co hidden">
 <header class="co-head">
 <a class="co-back" id="voltarParaBolsa" href="/aluguel.html">Voltar para a bolsa</a>
+<ol class="tbr-passos" aria-label="Etapas do aluguel">
+<li class="feito"><a id="passoSacola" href="/aluguel.html?sacola=1">Sacola</a></li>
+<li class="atual" aria-current="step">Finalizar</li>
+<li>Confirmação</li>
+</ol>
 <h1>Finalize seu aluguel</h1>
 <p class="lead co-lead">Confira os dados, informe o endereço e pague com cartão de crédito.</p>
 </header>
@@ -992,6 +1019,7 @@ return null;
 function preencherResumo(){
 const slug = String(checkout.bolsaSlug || '');
 document.getElementById('voltarParaBolsa').href = /^[a-z0-9_-]+$/.test(slug) ? `/aluguel/${slug}.html` : '/aluguel.html';
+document.getElementById('passoSacola').href = document.getElementById('voltarParaBolsa').getAttribute('href') + '?sacola=1';
 document.getElementById("bagImage").src = checkout.imagem || "/img/fotos/uKmvItm.webp";
 document.getElementById("bagImage").alt = checkout.bolsaNome || "Bolsa The Bag Room";
 document.getElementById("bagName").innerText = checkout.bolsaNome || "Bolsa de luxo";

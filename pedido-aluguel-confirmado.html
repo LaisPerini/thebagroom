@@ -272,9 +272,19 @@ main.cf{width:min(620px,calc(100% - 40px))!important;margin:40px auto 80px!impor
 .cf .actions{display:block!important;margin:18px 0 0!important}
 .cf .actions .btn{width:100%!important;height:54px!important;display:flex!important;align-items:center;justify-content:center;border-radius:0!important;background:var(--tbr-ink,#171613)!important;color:#fff!important;border:0!important;font:500 13px var(--tbr-sans)!important;letter-spacing:.14em!important;text-transform:uppercase;margin:0 0 10px!important}
 .cf .actions #btnPagar[style*="none"]{display:none!important}
-.cf .cf-links{display:flex;justify-content:center;gap:28px;margin-top:14px}
+.cf .cf-links{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 24px;margin-top:14px}
+.cf .cf-links a{white-space:nowrap}
 .cf .cf-links a{font-size:14px;color:var(--tbr-ink,#171613);text-underline-offset:3px}
 .cf .note{margin:26px 0 0!important;font-size:13px!important;line-height:1.6!important;color:var(--tbr-muted,#57534d)!important;text-align:center!important}
+
+.tbr-passos{list-style:none;margin:0 0 36px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);position:relative}
+.tbr-passos::before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:#bdb7ad}
+.tbr-passos li{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;font:500 11px var(--tbr-sans,'Inter',Arial,sans-serif);letter-spacing:.16em;text-transform:uppercase;color:var(--tbr-ink,#171613)}
+.tbr-passos li::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--tbr-ink,#171613);position:relative;z-index:1}
+html:has(main.cf),html:has(main.cf) body{background:#efebe4!important}
+.cf .cf-corpo{background:#fcfbf8;padding:24px 22px 26px;margin-top:4px}
+.cf .cf-bag{border-top:0!important;padding-top:0!important}
+.cf .cf-bag img{width:104px!important;height:130px!important}
 </style>
 <script src="/cookie-preferences.js?v=20261110-1" defer></script>
 </head>
@@ -298,12 +308,18 @@ main.cf{width:min(620px,calc(100% - 40px))!important;margin:40px auto 80px!impor
   </nav>
 </header>
   <main class="confirmation cf">
+    <ol class="tbr-passos" aria-label="Etapas do aluguel">
+      <li class="feito">Sacola</li>
+      <li class="feito">Finalizar</li>
+      <li class="atual" aria-current="step">Confirmação</li>
+    </ol>
     <p class="eyebrow">Pedido recebido</p>
     <h1>Seu aluguel foi iniciado.</h1>
     <p class="intro">
       Recebemos o seu pedido. Você acompanha cada etapa em Minha Conta e também recebe as atualizações por e-mail.
     </p>
 
+    <div class="cf-corpo">
     <section class="cf-bag" aria-label="Seu pedido">
       <img id="pedidoImagem" alt="" hidden>
       <div>
@@ -330,7 +346,7 @@ main.cf{width:min(620px,calc(100% - 40px))!important;margin:40px auto 80px!impor
     </section>
 
     <div class="actions">
-      <a class="btn" href="/minha-conta.html">Acompanhar em Minha Conta</a>
+      <a class="btn" href="/minha-conta.html">Acompanhar pedido</a>
       <button class="btn" id="btnPagar" onclick="pagarAluguel()" style="display:none;">Pagar aluguel</button>
       <div class="cf-links">
         <a href="https://wa.me/5513996904227" target="_blank" rel="noopener">Falar com a curadoria</a>
@@ -341,6 +357,7 @@ main.cf{width:min(620px,calc(100% - 40px))!important;margin:40px auto 80px!impor
     <p class="note">
       Guarde o número do pedido. Se precisar de ajuda, fale com a curadoria pelo WhatsApp.
     </p>
+      </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
