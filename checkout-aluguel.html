@@ -1471,11 +1471,11 @@ mensagem = "As condições de parcelamento foram atualizadas. Recarregue a pági
 }
 
 if(erro.includes("pagamento_recusado")){
-mensagem = "O pagamento foi recusado pelo banco. Confira os dados ou use outro cartão de crédito. Se havia caução reservada, ela já foi liberada.";
+mensagem = "O pagamento não foi aprovado, pelo banco ou pela análise de segurança. Nada foi cobrado e a caução reservada já foi liberada. Confira os dados, tente outro cartão de crédito ou fale com a curadoria pelo WhatsApp.";
 }
 
 if(erro.includes("caucao_recusada")){
-mensagem = "A pré-autorização da caução foi recusada pelo banco. Confira o limite disponível ou use outro cartão de crédito.";
+mensagem = "A caução não foi aprovada, pelo banco ou pela análise de segurança do pagamento. Nada foi cobrado. Confira os dados e o limite do cartão, tente outro cartão de crédito ou fale com a curadoria pelo WhatsApp.";
 }
 
 if(erro.includes("datas_indisponiveis")){

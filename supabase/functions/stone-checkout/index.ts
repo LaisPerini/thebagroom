@@ -117,6 +117,9 @@ serve(async (req) => {
     const item: any = Array.isArray(pedido.aluguel_itens) ? pedido.aluguel_itens[0] : null;
     const bolsaNome = item?.bolsas?.nome ?? "bolsa";
     const codigo = String(pedido.numero ?? pedido.id).slice(0, 52);
+    // IP da cliente: ajuda a análise antifraude da Stone a reconhecer uma compra legítima.
+    const ipBruto = getClientIp(req);
+    const ipCliente = /^\d{1,3}(\.\d{1,3}){3}$/.test(ipBruto) ? ipBruto : undefined;
 
     // 1) Caução: pré-autorização (só reserva o limite).
     let caucao: { id: string; chargeId: string | null } | null = null;
@@ -126,7 +129,7 @@ serve(async (req) => {
       if (insErr || !linha) return json({ error: "caucao_ja_em_andamento" }, 409);
 
       const r = await criarPedidoStone({
-        code: codigo, customer,
+        code: codigo, customer, ip: ipCliente,
         items: [{ amount: centavos(valorCaucao), description: `Caução — ${bolsaNome}`.slice(0, 256), quantity: 1, code: "caucao" }],
         payments: [{ payment_method: "credit_card", credit_card: { installments: 1, statement_descriptor: "TBAG.CAUCAO", operation_type: "auth_only", card_token: card_token_caucao, card: { billing_address: billing } } }],
         metadata: { pedido_id: pedido.id, tipo: "caucao", caucao_id: linha.id },
@@ -144,7 +147,7 @@ serve(async (req) => {
         raw_response: resumoCobranca(charge, pedido.id), updated_at: agora.toISOString(),
       }).eq("id", linha.id);
       if (!autorizada) {
-        console.error("Stone caução recusada", r.status, tx?.status, tx?.acquirer_message, JSON.stringify(r.data?.errors ?? r.data?.message ?? null).slice(0, 800));
+        console.error("Stone caução recusada", r.status, tx?.status, "antifraude:", tx?.antifraud_response?.status ?? null, tx?.acquirer_message, JSON.stringify(r.data?.errors ?? r.data?.message ?? null).slice(0, 800));
         return json({ error: "caucao_recusada" }, 402);
       }
       caucao = { id: linha.id, chargeId: charge?.id ?? null };
@@ -152,7 +155,7 @@ serve(async (req) => {
 
     // 2) Aluguel: cobrança à vista.
     const r = await criarPedidoStone({
-      code: codigo, customer,
+      code: codigo, customer, ip: ipCliente,
       items: [{ amount: centavos(valorCobrado), description: (`Aluguel — ${bolsaNome}` + (acrescimo > 0 ? ` (${parcelas}x, com acréscimo do parcelamento)` : "")).slice(0, 256), quantity: 1, code: "aluguel" }],
       payments: [{ payment_method: "credit_card", credit_card: { installments: parcelas, statement_descriptor: "TBAG.ALUGUEL", operation_type: "auth_and_capture", card_token: card_token_aluguel, card: { billing_address: billing } } }],
       metadata: { pedido_id: pedido.id, tipo: "aluguel", parcelas, acrescimo },
@@ -177,7 +180,7 @@ serve(async (req) => {
       await supabase.from("caucoes").update(c.ok ? { status: "cancelada", liberada_em: agora, updated_at: agora } : { motivo_captura: "Falha ao cancelar após recusa do aluguel — cancelar no painel da Stone", updated_at: agora }).eq("id", caucao.id);
       if (!c.ok) console.error("Stone: falha ao cancelar caução após recusa", c.status);
     }
-    console.error("Stone aluguel recusado", r.status, status, charge?.last_transaction?.acquirer_message, JSON.stringify(r.data?.errors ?? r.data?.message ?? null).slice(0, 800));
+    console.error("Stone aluguel recusado", r.status, status, "antifraude:", charge?.last_transaction?.antifraud_response?.status ?? null, charge?.last_transaction?.acquirer_message, JSON.stringify(r.data?.errors ?? r.data?.message ?? null).slice(0, 800));
     return json({ error: "pagamento_recusado" }, 402);
   } catch (error) {
     console.error(error);

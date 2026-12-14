@@ -50,5 +50,6 @@ export function resumoCobranca(charge: any, pedidoId: string) {
     acquirer_message: charge?.last_transaction?.acquirer_message ?? null,
     card_last4: charge?.last_transaction?.card?.last_four_digits ?? null,
     card_brand: charge?.last_transaction?.card?.brand ?? null,
+    antifraude: charge?.last_transaction?.antifraud_response?.status ?? null,
   };
 }
