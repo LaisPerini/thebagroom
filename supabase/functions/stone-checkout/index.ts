@@ -1,7 +1,11 @@
 // Checkout do aluguel com a Stone (API Pagar.me v5).
-// Em uma única chamada: registra o aceite do contrato, pré-autoriza a caução
-// (se houver) e cobra o aluguel no mesmo cartão. Se o aluguel for recusado,
-// a pré-autorização da caução é cancelada na hora.
+// Em uma única chamada: registra o aceite do contrato, cuida da caução (se houver)
+// e cobra o aluguel no mesmo cartão. Se o aluguel for recusado, a caução é desfeita na hora.
+//
+// Caução: a pré-autorização vale cerca de CAUCAO_DIAS_VALIDADE dias. Se ela cobre o aluguel
+// inteiro (até a volta da bolsa + 5 dias de conferência), é feita agora. Se a reserva for
+// com antecedência, o cartão da caução fica salvo na Stone (conferido com o banco) e a
+// pré-autorização é feita 3 dias antes da postagem pela função stone-caucao-agenda.
 //
 // Entrada (POST JSON): { pedido_id, aceite_contrato, card_token_aluguel, card_token_caucao, parcelas, valor_cobrado_esperado }
 // Parcelamento: até 3x, com o acréscimo (tabela config_parcelamento) pago pela cliente.
@@ -14,7 +18,7 @@
 // Segredos no Supabase: STONE_SECRET_KEY, opcional CAUCAO_DIAS_VALIDADE (padrão 30), SITE_URL.
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { centavos, clienteStone, enderecoCobranca, resumoCobranca, stone } from "../_shared/stone.ts";
+import { centavos, clienteStone, clienteStoneId, enderecoCobranca, hojeSP, resumoCobranca, salvarCartaoStone, somarDiasISO, stone } from "../_shared/stone.ts";
 
 const corsHeaders = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
@@ -121,9 +125,39 @@ serve(async (req) => {
     const ipBruto = getClientIp(req);
     const ipCliente = /^\d{1,3}(\.\d{1,3}){3}$/.test(ipBruto) ? ipBruto : undefined;
 
-    // 1) Caução: pré-autorização (só reserva o limite).
-    let caucao: { id: string; chargeId: string | null } | null = null;
-    if (valorCaucao > 0) {
+    // Quando fazer a caução: agora, ou agendada para 3 dias antes da postagem.
+    const { data: bloqueios } = await supabase.from("bolsa_reservas").select("data_inicio,data_fim").eq("pedido_id", pedido.id);
+    const inicios = (bloqueios ?? []).map((b: any) => String(b.data_inicio)).sort();
+    const fins = (bloqueios ?? []).map((b: any) => String(b.data_fim)).sort();
+    const hoje = hojeSP();
+    const cobreTudoAgora = !inicios.length || somarDiasISO(fins[fins.length - 1], 5) <= hojeSP(diasValidade - 2);
+    const agendarPara = inicios.length ? somarDiasISO(inicios[0], -3) : hoje;
+    const caucaoAgendada = valorCaucao > 0 && !cobreTudoAgora && agendarPara > hoje;
+
+    // 1a) Caução agendada: só salva e confere o cartão; nada fica reservado agora.
+    let caucao: { id: string; chargeId: string | null; agendada?: boolean } | null = null;
+    if (caucaoAgendada) {
+      const { data: linha, error: insErr } = await supabase.from("caucoes")
+        .insert({ pedido_id: pedido.id, provider: "stone", status: "aguardando_autorizacao", valor: valorCaucao }).select("id").single();
+      if (insErr || !linha) return json({ error: "caucao_ja_em_andamento" }, 409);
+      const customerId = await clienteStoneId(secretKey, customer);
+      const cartao = customerId ? await salvarCartaoStone(secretKey, customerId, card_token_caucao, billing, `cartao-${linha.id}`) : null;
+      const agora = new Date().toISOString();
+      if (!customerId || !cartao?.ok) {
+        await supabase.from("caucoes").update({ status: "falhou", ultima_falha: "Cartão não confirmado pelo banco no checkout", updated_at: agora }).eq("id", linha.id);
+        await supabase.rpc("tbr_cancelar_pedido_nao_pago", { p_pedido_id: pedido.id, p_motivo: "Cartão da caução não confirmado; pedido cancelado e data liberada para nova tentativa" });
+        return json({ error: "caucao_recusada" }, 402);
+      }
+      await supabase.from("caucoes").update({
+        status: "agendada", agendada_para: agendarPara,
+        provider_customer_id: customerId, provider_card_id: cartao.id,
+        cartao_final: cartao.final, cartao_bandeira: cartao.bandeira, cartao_nome: cartao.nome, updated_at: agora,
+      }).eq("id", linha.id);
+      caucao = { id: linha.id, chargeId: null, agendada: true };
+    }
+
+    // 1b) Caução agora: pré-autorização (só reserva o limite).
+    if (valorCaucao > 0 && !caucaoAgendada) {
       const { data: linha, error: insErr } = await supabase.from("caucoes")
         .insert({ pedido_id: pedido.id, provider: "stone", status: "aguardando_autorizacao", valor: valorCaucao }).select("id").single();
       if (insErr || !linha) return json({ error: "caucao_ja_em_andamento" }, 409);
@@ -144,6 +178,8 @@ serve(async (req) => {
         cartao_final: tx?.card?.last_four_digits ?? null, cartao_bandeira: tx?.card?.brand ?? null,
         // Nome digitado pela cliente no checkout (o banco não confere); o admin compara com o cadastro.
         cartao_nome: typeof tx?.card?.holder_name === "string" ? tx.card.holder_name.trim().slice(0, 120) || null : null,
+        // Cartão e cliente na Stone: permitem renovar a caução se ela vencer durante o aluguel.
+        provider_customer_id: r.data?.customer?.id ?? null, provider_card_id: tx?.card?.id ?? null,
         autorizada_em: autorizada ? agora.toISOString() : null,
         expira_em: autorizada ? new Date(agora.getTime() + diasValidade * 864e5).toISOString() : null,
         raw_response: resumoCobranca(charge, pedido.id), updated_at: agora.toISOString(),
@@ -176,7 +212,10 @@ serve(async (req) => {
       return json({ checkout_url: confirmadoUrl, status });
     }
 
-    // Aluguel recusado: libera a caução na hora para não prender o limite da cliente.
+    // Aluguel recusado: caução agendada deixa de valer; a reservada é liberada na hora.
+    if (caucao?.agendada) {
+      await supabase.from("caucoes").update({ status: "cancelada", updated_at: new Date().toISOString() }).eq("id", caucao.id);
+    }
     if (caucao?.chargeId) {
       const c = await stone(secretKey, `/charges/${caucao.chargeId}`, "DELETE", undefined, `liberar-${caucao.id}`);
       const agora = new Date().toISOString();

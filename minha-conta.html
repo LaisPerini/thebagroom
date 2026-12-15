@@ -918,6 +918,7 @@ estornado: "Estornado"
 };
 const caucaoLabels = {
 nao_solicitada: "Não solicitada",
+agendada: "Agendada",
 aguardando_autorizacao: "Aguardando autorização",
 autorizada: "Autorizada",
 capturada: "Capturada",
@@ -952,6 +953,7 @@ function proximoPasso(pedido, pagamento, caucao){
 if(pedido.status === "aguardando_pagamento" && pagamento?.status === "recusado") return "O pagamento foi recusado. Tente novamente ou fale com a curadoria.";
 if(pedido.status === "aguardando_pagamento") return "Finalize o pagamento para garantir a sua reserva.";
 if(caucao?.status === "aguardando_autorizacao") return "Falta autorizar a caução antes do envio ou retirada.";
+if(caucao?.status === "agendada" && caucao.ultima_falha && !["cancelado","devolvido","caucao_liberada"].includes(pedido.status)) return `O banco não aprovou a caução no cartão final ${esc(caucao.cartao_final || "")}. <a href="/caucao-cartao.html?pedido=${encodeURIComponent(pedido.id)}">Informe outro cartão</a> para a bolsa ser enviada.`;
 const passos = {
 pagamento_aprovado: "Pagamento aprovado. Estamos preparando a confirmação da sua reserva.",
 cadastro_em_analise: "Estamos analisando o seu cadastro. Se faltar algo, entraremos em contato.",
@@ -1016,6 +1018,7 @@ const devolucao = (pedido.rastreamentos_aluguel || []).find(r => r.tipo === "dev
 const foto = fotoBolsa(bolsa);
 const naoPago = pedido.status === "aguardando_pagamento";
 const caucaoTexto = Number(pedido.valor_caucao_total) === 0 ? "Isenta"
+  : caucao?.status === "agendada" ? `Reserva no cartão em ${dataCurta(caucao.agendada_para)} · <a href="/caucao-cartao.html?pedido=${encodeURIComponent(pedido.id)}">trocar cartão</a>`
   : caucao ? `${caucaoLabels[caucao.status] || esc(caucao.status)}`
   : `${moeda(pedido.valor_caucao_total)}`;
 const nome = bolsa?.nome || "Bolsa de luxo";
@@ -1258,7 +1261,7 @@ supabaseClient.from("aluguel_pedidos").select(`
 id, numero, status, created_at, valor_total, valor_caucao_total, endereco_entrega_id,
 aluguel_itens ( data_inicio, data_fim, dias, valor_aluguel, valor_caucao, bolsas ( nome, marca, slug, imagem_capa_url ) ),
 pagamentos_aluguel ( status, valor, paid_at ),
-caucoes ( status, valor, expira_em, capturada_em, liberada_em ),
+caucoes ( status, valor, expira_em, capturada_em, liberada_em, agendada_para, cartao_final, ultima_falha, created_at ),
 rastreamentos_aluguel ( tipo, transportadora, codigo_rastreio, url_rastreio )
 `).eq("cliente_auth_id", user.id).order("created_at", { ascending:false })
 ]);

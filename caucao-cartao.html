@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script>(function(){var p=location.pathname;if(p.length>1&&!/\.html$|\/$/.test(p)&&!/\.[a-z0-9]+$/i.test(p))location.replace(p+".html"+location.search+location.hash);})();</script>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartão da caução | The Bag Room</title>
+<meta name="description" content="Atualize o cartão de crédito da caução do seu aluguel na The Bag Room.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" sizes="32x32" href="/favicon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#faf9f7;color:#111;font-family:'Inter',Arial,sans-serif;display:grid;place-items:center;padding:28px}
+.box{width:min(560px,100%);background:#fff;border:1px solid #eee7df;border-radius:28px;padding:clamp(26px,6vw,46px);box-shadow:0 22px 70px rgba(17,16,15,.10)}
+.brand{margin:0 0 30px;font-family:'DM Serif Display',Georgia,serif;font-size:15px;letter-spacing:7px;text-align:center}
+.brand a{color:inherit;text-decoration:none}
+.eyebrow{margin:0 0 10px;color:#a8824b;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;text-align:center}
+h1{margin:0 0 14px;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:clamp(30px,7vw,42px);line-height:1.08;text-align:center}
+.lead{margin:0 0 24px;color:#5f5a54;font-size:15px;line-height:1.6;text-align:center}
+.resumo{border:1px solid #eee7df;border-radius:16px;padding:16px 18px;margin:0 0 22px;display:grid;gap:8px;font-size:14px}
+.resumo div{display:flex;justify-content:space-between;gap:12px}
+.resumo span{color:#7a7268}
+.resumo strong{text-align:right}
+.campos{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.campo{display:grid;gap:6px}
+.campo.full{grid-column:1/-1}
+label{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7a7268;font-weight:600}
+input{font:inherit;font-size:16px;padding:13px 14px;border:1px solid #ddd5cb;border-radius:12px;background:#fff;color:#111}
+input:focus{outline:2px solid #111;outline-offset:1px}
+.btn{display:inline-flex;justify-content:center;align-items:center;width:100%;margin-top:20px;padding:16px 22px;border:0;border-radius:999px;background:#111;color:#fff;font:inherit;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.btn[disabled]{opacity:.55;cursor:default}
+.nota{margin:14px 0 0;color:#7a7268;font-size:13px;line-height:1.55;text-align:center}
+.status{margin:16px 0 0;font-size:14px;line-height:1.5;text-align:center;min-height:1em}
+.status.erro{color:#9b2c2c}
+.status.ok{color:#2f6b3a}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main class="box">
+<p class="brand"><a href="/">THE BAG ROOM</a></p>
+<p class="eyebrow">Caução</p>
+<h1 id="titulo">Cartão da caução</h1>
+<p class="lead" id="lead">Carregando o seu aluguel...</p>
+
+<div id="resumo" class="resumo hidden"></div>
+
+<form id="form" class="hidden" autocomplete="on" onsubmit="enviar(event)">
+<div class="campos">
+<div class="campo full"><label for="numero">Número do cartão</label><input id="numero" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" required></div>
+<div class="campo full"><label for="nome">Nome impresso no cartão</label><input id="nome" autocomplete="cc-name" required></div>
+<div class="campo"><label for="validade">Validade</label><input id="validade" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" required></div>
+<div class="campo"><label for="cvv">CVV</label><input id="cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="123" required></div>
+</div>
+<button class="btn" id="botao" type="submit">Salvar cartão</button>
+<p class="nota">Só cartão de crédito. O cartão é conferido com o banco e guardado com segurança pela Stone; a The Bag Room não vê o número completo. A caução não é cobrada: o valor fica apenas reservado no limite.</p>
+</form>
+<p id="status" class="status" role="status"></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/stone-config.js?v=20261214"></script>
+<script>
+const SUPABASE_URL = "https://zpyjnqkrsmgpwszqlcrs.supabase.co";
+const SUPABASE_KEY = "sb_publishable_48rLPZfPRNtRX1kpYm0aWg_aVI1Hi2b";
+const STONE_PUBLIC_KEY = window.TBR_STONE_PUBLIC_KEY || "";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const pedidoId = new URLSearchParams(location.search).get("pedido") || "";
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const moeda = v => Number(v || 0).toLocaleString("pt-BR", { style:"currency", currency:"BRL" });
+const dataBR = iso => iso ? String(iso).slice(0,10).split("-").reverse().join("/") : "-";
+function status(msg, tipo=""){ const s=$("status"); s.innerHTML=msg; s.className=("status "+tipo).trim(); }
+
+$("numero").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g,"").slice(0,19).replace(/(\d{4})(?=\d)/g,"$1 "); });
+$("validade").addEventListener("input", e => { const d=e.target.value.replace(/\D/g,"").slice(0,4); e.target.value = d.length>2 ? d.slice(0,2)+"/"+d.slice(2) : d; });
+$("cvv").addEventListener("input", e => { e.target.value = e.target.value.replace(/\D/g,"").slice(0,4); });
+
+async function iniciar(){
+  const { data: { session } } = await sb.auth.getSession();
+  if(!session){ location.href = "/login.html?next=" + encodeURIComponent(location.pathname + location.search); return; }
+  if(!/^[0-9a-f-]{36}$/i.test(pedidoId)){ $("lead").textContent = "Link inválido. Abra pelo e-mail ou por Minha conta."; return; }
+  const { data: p, error } = await sb.from("aluguel_pedidos").select(`id,numero,status,
+    aluguel_itens(data_inicio,data_fim,bolsas(nome,marca)),
+    caucoes(status,valor,agendada_para,cartao_final,cartao_bandeira,ultima_falha,created_at)`).eq("id", pedidoId).maybeSingle();
+  if(error || !p){ $("lead").textContent = "Não encontramos este aluguel na sua conta. Confira se entrou com o mesmo e-mail do pedido."; return; }
+  const item = (p.aluguel_itens||[])[0] || {};
+  const c = (p.caucoes||[]).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))[0];
+  const bolsa = [item.bolsas?.marca, item.bolsas?.nome].filter(Boolean).join(" ");
+  $("resumo").innerHTML = `
+    <div><span>Pedido</span><strong>${esc(p.numero || p.id.slice(0,8))}</strong></div>
+    <div><span>Bolsa</span><strong>${esc(bolsa || "Bolsa")}</strong></div>
+    <div><span>Aluguel</span><strong>${dataBR(item.data_inicio)} a ${dataBR(item.data_fim)}</strong></div>
+    ${c ? `<div><span>Caução</span><strong>${moeda(c.valor)}</strong></div>` : ""}
+    ${c?.cartao_final ? `<div><span>Cartão atual</span><strong>${esc(c.cartao_bandeira || "")} final ${esc(c.cartao_final)}</strong></div>` : ""}`;
+  $("resumo").classList.remove("hidden");
+  if(!c || c.status !== "agendada"){
+    const msg = c?.status === "autorizada" ? "A caução deste aluguel já está reservada no cartão. Não é preciso fazer nada."
+      : "A caução deste aluguel não precisa de um novo cartão agora. Qualquer dúvida, fale com a curadoria pelo WhatsApp.";
+    $("titulo").textContent = "Tudo certo"; $("lead").textContent = msg; return;
+  }
+  if(!STONE_PUBLIC_KEY){ $("lead").textContent = "Não foi possível abrir o pagamento agora. Fale com a curadoria pelo WhatsApp."; return; }
+  $("lead").innerHTML = c.ultima_falha
+    ? "O banco não aprovou a reserva da caução no cartão atual. Informe outro cartão de crédito para a bolsa ser enviada."
+    : `A reserva da caução está marcada para <strong>${dataBR(c.agendada_para)}</strong>. Se quiser usar outro cartão de crédito, informe abaixo.`;
+  $("form").classList.remove("hidden");
+}
+
+async function tokenizar(card){
+  const teste = window.TBR_STONE_AMBIENTE ? window.TBR_STONE_AMBIENTE === "teste" : STONE_PUBLIC_KEY.startsWith("pk_test_");
+  const api = teste ? "https://sdx-api.pagar.me/core/v5" : "https://api.pagar.me/core/v5";
+  const res = await fetch(`${api}/tokens?appId=${encodeURIComponent(STONE_PUBLIC_KEY)}`, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ type:"card", card }) });
+  const data = await res.json().catch(() => ({}));
+  if(!res.ok || !data.id) throw new Error("cartao_invalido");
+  return data.id;
+}
+
+async function enviar(ev){
+  ev.preventDefault();
+  const numero = $("numero").value.replace(/\D/g,""), nome = $("nome").value.trim(), cvv = $("cvv").value.replace(/\D/g,"");
+  const [mes, ano] = $("validade").value.split("/"); const m = Number(mes), a = Number(ano);
+  if(numero.length < 13 || !nome || !(m>=1 && m<=12) || String(ano||"").length !== 2 || cvv.length < 3){ status("Preencha corretamente os dados do cartão de crédito.", "erro"); return; }
+  const botao = $("botao"); botao.disabled = true; botao.textContent = "Conferindo o cartão...";
+  status("");
+  try{
+    const card_token = await tokenizar({ number: numero, holder_name: nome, exp_month: m, exp_year: 2000 + a, cvv });
+    const { data, error } = await sb.functions.invoke("stone-caucao-agenda", { body: { acao: "trocar_cartao", pedido_id: pedidoId, card_token } });
+    if(error){
+      let codigo = ""; try { codigo = (await error.context.json()).error || ""; } catch(_) {}
+      throw new Error(codigo || "erro");
+    }
+    $("form").classList.add("hidden");
+    $("titulo").textContent = "Cartão atualizado";
+    $("lead").innerHTML = data?.caucao === "autorizada"
+      ? `Pronto! A caução foi reservada no cartão final ${esc(data.cartao_final || "")}. Agora a sua bolsa segue para envio.`
+      : `Pronto! A caução será reservada no cartão final ${esc(data?.cartao_final || "")} em <strong>${dataBR(data?.agendada_para)}</strong>.`;
+    status('<a href="/minha-conta.html" style="color:#111">Ver meus aluguéis</a>', "ok");
+  }catch(e){
+    const msg = { cartao_invalido:"Confira os dados do cartão e tente de novo.", cartao_recusado:"O banco não confirmou este cartão. Tente outro cartão de crédito.",
+      caucao_recusada:"O cartão foi salvo, mas o banco não aprovou a reserva da caução. Confira o limite ou tente outro cartão de crédito.",
+      caucao_nao_pendente:"A caução deste aluguel não precisa de um novo cartão agora.", pedido_encerrado:"Este aluguel já foi encerrado." }[e.message]
+      || "Não foi possível salvar o cartão agora. Tente de novo ou fale com a curadoria pelo WhatsApp.";
+    status(msg, "erro");
+    botao.disabled = false; botao.textContent = "Salvar cartão";
+  }
+}
+iniciar();
+</script>
+</body>
+</html>

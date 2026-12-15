@@ -840,12 +840,14 @@ Caução
 <strong>O que é a caução?</strong>
 É uma garantia da locação e não é cobrada. Fazemos apenas uma pré-autorização: o valor fica reservado no limite do seu cartão, por isso ele precisa ter limite para o aluguel e para a caução. No app do banco pode aparecer como TBAG.CAUCAO, mas não entra na fatura.
 <span style="display:block;margin-top:8px">Liberamos a reserva em até 3 dias úteis após a devolução e a inspeção da bolsa. Só usamos parte ou todo o valor em caso de dano, falta de item ou atraso, sempre avisando antes, como prevê o contrato.</span>
+<span style="display:block;margin-top:8px">Em reservas feitas com antecedência, o cartão fica salvo com segurança na Stone e a caução é reservada 3 dias antes do envio, com aviso por e-mail.</span>
 <b>Você pagará hoje apenas o valor do aluguel.</b>
 </span>
 </span>
 </span>
 <span class="co-caucao-valor"><strong id="valorCaucao">R$ 1.000,00</strong><small>reservada, não cobrada</small></span>
 </div>
+<p id="caucaoQuando" class="co-caucao-quando hidden" style="margin:-4px 0 14px;font-size:12.5px;line-height:1.5;color:#7a7268"></p>
 
 <label class="legal-accept" for="aceiteTermosContrato">
 <input id="aceiteTermosContrato" type="checkbox">
@@ -1027,6 +1029,23 @@ return null;
 }
 }
 
+// Mesma regra do servidor (stone-caucao): se a pré-autorização (≈30 dias) não cobre o aluguel
+// inteiro, a caução é reservada 3 dias antes da postagem. Aqui é só o aviso para a cliente.
+function mostrarQuandoCaucao(){
+const el = document.getElementById("caucaoQuando");
+if(!el || !checkout?.dataInicioISO || !checkout?.dataFimISO || !(Number(checkout.valorCaucao) > 0)) return;
+const dia = iso => { const [a,m,d] = String(iso).split("-").map(Number); return new Date(a, m-1, d); };
+const hoje = new Date(); hoje.setHours(0,0,0,0);
+const postagem = checkout.dataPostagemLimite ? dia(checkout.dataPostagemLimite) : dia(checkout.dataInicioISO);
+const reservaEm = new Date(postagem); reservaEm.setDate(reservaEm.getDate() - 3);
+const fimComFolga = dia(checkout.dataFimISO); fimComFolga.setDate(fimComFolga.getDate() + 9);
+const limite = new Date(hoje); limite.setDate(limite.getDate() + 28);
+if(fimComFolga > limite && reservaEm > hoje){
+el.textContent = `Como a reserva é com antecedência, a caução não é reservada hoje: ela será feita no seu cartão por volta de ${reservaEm.toLocaleDateString("pt-BR")}, 3 dias antes do envio. Avisaremos por e-mail antes.`;
+el.classList.remove("hidden");
+}
+}
+
 function preencherResumo(){
 const slug = String(checkout.bolsaSlug || '');
 document.getElementById('voltarParaBolsa').href = /^[a-z0-9_-]+$/.test(slug) ? `/aluguel/${slug}.html` : '/aluguel.html';
@@ -1039,6 +1058,7 @@ document.getElementById("valorAluguel").innerText = moeda(checkout.valorAluguel)
 document.getElementById("valorFrete").innerText = moeda(checkout.valorFrete);
 document.getElementById("valorTotal").innerText = moeda(checkout.valorTotal);
 document.getElementById("valorCaucao").innerText = moeda(checkout.valorCaucao || 1000);
+mostrarQuandoCaucao();
 document.getElementById("entregaResumo").innerText = `${checkout.freteIda?.nome || "-"} · ${moeda(checkout.freteIda?.preco || 0)}`;
 document.getElementById("devolucaoResumo").innerText = `${checkout.freteVolta?.nome || "-"} · ${moeda(checkout.freteVolta?.preco || 0)}`;
 
@@ -1486,6 +1506,10 @@ mensagem = "O pagamento não foi aprovado, pelo banco ou pela análise de segura
 
 if(erro.includes("caucao_recusada")){
 mensagem = "A caução não foi aprovada, pelo banco ou pela análise de segurança do pagamento. Nada foi cobrado. Confira os dados e o limite do cartão, tente outro cartão de crédito ou fale com a curadoria pelo WhatsApp.";
+}
+
+if(erro.includes("data_inicio_maxima")){
+mensagem = "As reservas ficam abertas para os próximos 90 dias. Volte para a bolsa e escolha uma data mais próxima.";
 }
 
 if(erro.includes("datas_indisponiveis")){

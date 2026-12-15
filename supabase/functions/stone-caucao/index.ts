@@ -1,5 +1,5 @@
 // Gestão da caução pelo admin (Stone / API Pagar.me v5).
-// A pré-autorização é feita no checkout (função stone-checkout).
+// A pré-autorização é feita no checkout (stone-checkout) ou perto do envio (stone-caucao-agenda).
 //
 // Ações (POST JSON, só administradores):
 //   { acao: "liberar",  caucao_id }                 -> cancela a pré-autorização (o limite volta para a cliente)
@@ -39,9 +39,15 @@ serve(async (req) => {
     const agora = new Date().toISOString();
 
     if (body.acao === "liberar") {
+      // Marca antes de cancelar na Stone: assim o webhook do cancelamento não confunde com vencimento.
+      await supabase.from("caucoes").update({ status: "liberada", liberada_em: agora, updated_at: agora }).eq("id", caucao.id);
       const r = await stone(secretKey, `/charges/${caucao.provider_authorization_id}`, "DELETE", undefined, `liberar-${caucao.id}`);
-      if (!r.ok) { console.error("Stone cancel error", r.status, r.data?.message); return json({ error: "stone_error" }, 502); }
-      await supabase.from("caucoes").update({ status: "liberada", liberada_em: agora, raw_response: resumoCobranca(r.data, caucao.pedido_id), updated_at: agora }).eq("id", caucao.id);
+      if (!r.ok) {
+        console.error("Stone cancel error", r.status, r.data?.message);
+        await supabase.from("caucoes").update({ status: "autorizada", liberada_em: null, updated_at: new Date().toISOString() }).eq("id", caucao.id);
+        return json({ error: "stone_error" }, 502);
+      }
+      await supabase.from("caucoes").update({ raw_response: resumoCobranca(r.data, caucao.pedido_id) }).eq("id", caucao.id);
       return json({ caucao: "liberada" });
     }
 

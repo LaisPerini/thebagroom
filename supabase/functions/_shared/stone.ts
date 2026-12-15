@@ -53,3 +53,62 @@ export function resumoCobranca(charge: any, pedidoId: string) {
     antifraude: charge?.last_transaction?.antifraud_response?.status ?? null,
   };
 }
+
+// ---------- Caução com cartão salvo (agendada perto do envio) ----------
+// O cartão fica guardado na carteira do cliente na Stone; aqui só circulam os códigos
+// (cus_... e card_...). Nunca o número do cartão.
+
+// Cria o pedido na Stone; se o nome da fatura for recusado, tenta de novo com espaço no lugar do ponto.
+export async function criarPedidoStone(secretKey: string, order: any, idem: string) {
+  let r = await stone(secretKey, "/orders", "POST", order, idem);
+  if (!r.ok && (r.status === 400 || r.status === 422) && /statement_descriptor/i.test(JSON.stringify(r.data ?? ""))) {
+    const cc = order.payments[0].credit_card;
+    cc.statement_descriptor = String(cc.statement_descriptor).replace(/\./g, " ");
+    console.error("Stone recusou o nome da fatura; refazendo com", cc.statement_descriptor);
+    r = await stone(secretKey, "/orders", "POST", order, `${idem}-sd`);
+  }
+  return r;
+}
+
+// Cliente na Stone (a Stone reaproveita o cadastro quando o documento já existe).
+export async function clienteStoneId(secretKey: string, customer: any): Promise<string | null> {
+  const r = await stone(secretKey, "/customers", "POST", customer);
+  if (!r.ok || !r.data?.id) { console.error("Stone: falha ao criar cliente", r.status, JSON.stringify(r.data?.errors ?? r.data?.message ?? null).slice(0, 400)); return null; }
+  return String(r.data.id);
+}
+
+// Salva o cartão (a partir do token gerado no navegador) e confere com o banco (verify_card).
+export async function salvarCartaoStone(secretKey: string, customerId: string, cardToken: string, billing: any, idem: string) {
+  const r = await stone(secretKey, `/customers/${customerId}/cards`, "POST", { token: cardToken, billing_address: billing, options: { verify_card: true } }, idem);
+  const ok = r.ok && !!r.data?.id && (r.data?.status ?? "active") === "active";
+  if (!ok) console.error("Stone: cartão não salvo", r.status, r.data?.status, JSON.stringify(r.data?.errors ?? r.data?.message ?? null).slice(0, 400));
+  return {
+    ok, id: ok ? String(r.data.id) : null,
+    final: r.data?.last_four_digits ?? null, bandeira: r.data?.brand ?? null,
+    nome: typeof r.data?.holder_name === "string" ? r.data.holder_name.trim().slice(0, 120) || null : null,
+  };
+}
+
+// Pré-autorização da caução no cartão salvo (não cobra; só reserva o limite).
+export async function preAutorizarCartaoSalvo(secretKey: string, p: { customerId: string; cardId: string; valor: number; codigo: string; descricao: string; metadata: Record<string, unknown> }, idem: string) {
+  const r = await criarPedidoStone(secretKey, {
+    code: p.codigo.slice(0, 52), customer_id: p.customerId,
+    items: [{ amount: centavos(p.valor), description: p.descricao.slice(0, 256), quantity: 1, code: "caucao" }],
+    payments: [{ payment_method: "credit_card", credit_card: { installments: 1, statement_descriptor: "TBAG.CAUCAO", operation_type: "auth_only", card_id: p.cardId } }],
+    metadata: p.metadata,
+  }, idem);
+  const charge = r.data?.charges?.[0];
+  const tx = charge?.last_transaction;
+  const autorizada = r.ok && tx?.status === "authorized_pending_capture";
+  if (!autorizada) console.error("Stone: caução no cartão salvo recusada", r.status, tx?.status, tx?.acquirer_message, JSON.stringify(r.data?.errors ?? r.data?.message ?? null).slice(0, 400));
+  return { autorizada, orderId: r.data?.id ?? null, chargeId: charge?.id ?? null, charge, motivo: String(tx?.acquirer_message ?? r.data?.message ?? "recusada").slice(0, 300) };
+}
+
+// Datas: "hoje" no horário de Brasília (AAAA-MM-DD).
+export function hojeSP(deslocDias = 0) {
+  const d = new Date(Date.now() - 3 * 3600e3 + deslocDias * 864e5);
+  return d.toISOString().slice(0, 10);
+}
+export function somarDiasISO(iso: string, dias: number) {
+  const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + dias); return d.toISOString().slice(0, 10);
+}

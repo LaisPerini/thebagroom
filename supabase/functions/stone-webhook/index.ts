@@ -64,11 +64,18 @@ serve(async (req) => {
     }
 
     // Cobrança de caução? Só registra quando a Stone encerrar a pré-autorização por conta própria (ex.: prazo vencido).
-    const { data: caucao } = await supabase.from("caucoes").select("id,status").eq("provider", "stone").eq("provider_authorization_id", chargeId).maybeSingle();
+    const { data: caucao } = await supabase.from("caucoes").select("id,status,pedido_id,provider_card_id,provider_customer_id").eq("provider", "stone").eq("provider_authorization_id", chargeId).maybeSingle();
     if (caucao) {
       if (caucao.status === "autorizada" && (charge.status === "canceled" || charge.status === "failed")) {
         const agora = new Date().toISOString();
-        await supabase.from("caucoes").update({ status: "cancelada", liberada_em: agora, raw_response: resumoCobranca(charge, ""), updated_at: agora }).eq("id", caucao.id);
+        // Venceu antes da volta da bolsa e o cartão está salvo: agenda uma nova pré-autorização para hoje.
+        const { data: pedido } = await supabase.from("aluguel_pedidos").select("status").eq("id", caucao.pedido_id).maybeSingle();
+        const antesDaDevolucao = ["pagamento_aprovado", "cadastro_em_analise", "reserva_confirmada", "em_preparacao", "enviado", "em_uso", "devolucao_pendente"].includes(String(pedido?.status));
+        if (antesDaDevolucao && caucao.provider_card_id && caucao.provider_customer_id) {
+          await supabase.from("caucoes").update({ status: "agendada", agendada_para: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), lembrete_enviado_em: agora, tentativas: 0, ultima_tentativa_em: null, ultima_falha: "Pré-autorização encerrada pela Stone; nova reserva agendada", raw_response: resumoCobranca(charge, ""), updated_at: agora }).eq("id", caucao.id).eq("status", "autorizada");
+        } else {
+          await supabase.from("caucoes").update({ status: "cancelada", liberada_em: agora, raw_response: resumoCobranca(charge, ""), updated_at: agora }).eq("id", caucao.id);
+        }
       }
       return json({ received: true });
     }

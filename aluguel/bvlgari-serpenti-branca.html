@@ -1364,6 +1364,7 @@ async function iniciarCalendario(){
       locale: "pt",
       dateFormat: "d/m/Y",
       minDate: new Date().fp_incr(3),
+      maxDate: new Date().fp_incr(90),
       disableMobile: true,
       disable: [dataInicioSemEspaco],
       onChange: () => atualizarDevolucao()
@@ -1371,8 +1372,8 @@ async function iniciarCalendario(){
 
     setCalendarioStatus(
       datasBloqueadas.length
-        ? "Datas reservadas ja aparecem bloqueadas no calendario."
-        : "Calendario atualizado. Todas as datas disponiveis aparecem liberadas.",
+        ? "Datas reservadas já aparecem bloqueadas. Reservas abertas para os próximos 90 dias."
+        : "Reservas abertas para os próximos 90 dias.",
       "sucesso"
     );
   } catch(error){
@@ -1382,6 +1383,7 @@ async function iniciarCalendario(){
       locale: "pt",
       dateFormat: "d/m/Y",
       minDate: new Date().fp_incr(3),
+      maxDate: new Date().fp_incr(90),
       disableMobile: true,
       onChange: () => atualizarDevolucao()
     });
