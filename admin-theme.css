@@ -386,3 +386,27 @@ h1,
 @media (prefers-reduced-motion: reduce) {
   .nav button, .nav button::before, .btn, .kpi, .attention-item { transition: none; }
 }
+
+/* Campos de data no iPhone: o Safari deixa a caixa mais larga e mais alta que os outros campos */
+.field input[type="date"],
+.field input[type="datetime-local"],
+.field input[type="time"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 42px;
+  min-height: 42px;
+  line-height: 20px;
+  text-align: left;
+}
+.field input[type="date"]::-webkit-date-and-time-value,
+.field input[type="datetime-local"]::-webkit-date-and-time-value,
+.field input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
+}
+.field { min-width: 0; }
