@@ -59,4 +59,30 @@
   const slowNotice=setTimeout(()=>{if(button)button.textContent='Aguarde, iniciando consulta…';},12000);
   try{return await calculate.apply(this,arguments);}finally{clearTimeout(slowNotice);busy=false;if(button){button.disabled=false;button.textContent=label;button.removeAttribute('aria-busy');}}
  };
+ // Consultas de frete: quando as opções de entrega aparecem, registra a bolsa, o CEP e a cidade
+ // para a aba "Consultas de frete" do admin. Não registra no aparelho da admin (marcado ao abrir o admin)
+ // nem quando a admin está logada (a função no Supabase ignora). Falhas aqui nunca atrapalham o frete.
+ const registrados=new Set();
+ function aparelho(){const ua=navigator.userAgent||'';return /iPad/.test(ua)?'iPad':/iPhone/.test(ua)?'iPhone':/Android/.test(ua)?'Android':'Computador';}
+ function registrarConsulta(){
+  try{
+   if(window.localStorage?.getItem('tbr:nao-contar')==='1')return;
+   if(/bot|crawler|spider|lighthouse/i.test(navigator.userAgent||''))return;
+   const slug=typeof BOLSA_SLUG!=='undefined'?BOLSA_SLUG:'';
+   const cep=String(document.getElementById('cep')?.value||'').replace(/\D/g,'');
+   if(!slug||cep.length!==8||registrados.has(slug+':'+cep))return;
+   registrados.add(slug+':'+cep);
+   const end=addresses.get(cep)||{};
+   const args={p_slug:slug,p_cep:cep,p_cidade:end.localidade||null,p_uf:end.uf||null,p_aparelho:aparelho()};
+   const cliente=typeof aluguelSupabase!=='undefined'?aluguelSupabase:null;
+   if(cliente&&cliente.rpc){cliente.rpc('registrar_consulta_frete',args).then(()=>{},()=>{});return;}
+   const key='sb_publishable_48rLPZfPRNtRX1kpYm0aWg_aVI1Hi2b';
+   fetch('https://zpyjnqkrsmgpwszqlcrs.supabase.co/rest/v1/rpc/registrar_consulta_frete',{method:'POST',headers:{'Content-Type':'application/json',apikey:key,Authorization:'Bearer '+key},body:JSON.stringify(args)}).catch(()=>{});
+  }catch(_){}
+ }
+ function observarFrete(){
+  const result=document.getElementById&&document.getElementById('freteResultado');if(!result||typeof MutationObserver==='undefined')return;
+  new MutationObserver(()=>{if(result.querySelector('.frete-opcao'))registrarConsulta();}).observe(result,{attributes:true,childList:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',observarFrete,{once:true});else observarFrete();
 })();
