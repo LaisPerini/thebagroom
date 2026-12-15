@@ -8,7 +8,6 @@
 // 4) { acao: "indicacao", cupom_id } -> a amiga indicada alugou: envia o cupom de agradecimento para quem indicou.
 // 5) { acao: "rastreio", rastreio_id } -> código de envio salvo no admin: "Sua bolsa está a caminho".
 // 6) { acao: "devolvido", pedido_id } -> pedido marcado como devolvido: "Recebemos sua bolsa".
-// 7) { acao: "caucao_lembrete" | "caucao_recusada" | "caucao_renovacao_falhou", caucao_id } -> avisos da caução agendada (stone-caucao-agenda).
 // Cada e-mail sai uma única vez por pedido (tabela tbr_notificacoes_aluguel, chave pedido_id + tipo).
 // Só aceita chamadas com o segredo do disparador (EMAIL_WORKER_SECRET).
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -373,71 +372,6 @@ async function bolsaRecebida(db: SupabaseClient, pedidoId: string) {
     `Recebemos a sua ${d.titulo}`, moldura("The Bag Room · Devolução", "Recebemos sua bolsa", corpo)) };
 }
 
-// ---------- caução agendada (stone-caucao-agenda) ----------
-async function dadosCaucao(db: SupabaseClient, caucaoId: string) {
-  const { data: c } = await db.from("caucoes").select("id,pedido_id,status,valor,agendada_para,cartao_final,cartao_bandeira,provider_card_id,ultima_falha,expira_em").eq("id", caucaoId).maybeSingle();
-  if (!c) return null;
-  const d = await carregarPedido(db, c.pedido_id);
-  return d ? { c, d } : null;
-}
-const cartaoTxt = (c: any) => c.cartao_final ? `no seu cartão ${esc(c.cartao_bandeira || "")} final ${esc(c.cartao_final)}`.replace("  ", " ") : "no cartão informado no aluguel";
-const linkCartao = (pedidoId: string) => `${siteUrl}/caucao-cartao.html?pedido=${encodeURIComponent(pedidoId)}`;
-
-async function caucaoLembrete(db: SupabaseClient, caucaoId: string) {
-  const x = await dadosCaucao(db, caucaoId);
-  if (!x || x.c.status !== "agendada") return { ignored: true };
-  const { c, d } = x;
-  const ola = d.primeiroNome ? `Olá, ${esc(d.primeiroNome)}.` : "Olá.";
-  const corpo = `
-    ${paragrafo(`${ola} O aluguel da sua <strong>${esc(d.titulo)}</strong> está chegando.`)}
-    ${fotoBolsa(d.foto, d.titulo)}
-    ${paragrafo(`Em <strong>${dataBR(c.agendada_para)}</strong> vamos fazer a pré-autorização da caução de <strong>${brl(c.valor)}</strong> ${cartaoTxt(c)}. Não é uma cobrança: o valor só fica reservado no limite do cartão e é liberado depois da devolução e da conferência da bolsa, como prevê o contrato.`)}
-    ${paragrafo("Para a bolsa seguir para envio, deixe esse limite disponível no cartão. Se preferir usar outro cartão de crédito, é só atualizar antes dessa data.")}
-    ${botao(linkCartao(c.pedido_id), "Usar outro cartão")}`;
-  return { enviado: await enviarUmaVez(db, c.pedido_id, `caucao_lembrete_${c.agendada_para}`, d.email,
-    `Caução da sua ${d.titulo}: reserva em ${dataBR(c.agendada_para)}`, moldura("The Bag Room · Caução", "Sua caução será reservada em breve", corpo)) };
-}
-
-async function caucaoRecusada(db: SupabaseClient, caucaoId: string) {
-  const x = await dadosCaucao(db, caucaoId);
-  if (!x || x.c.status !== "agendada") return { ignored: true };
-  const { c, d } = x;
-  const ola = d.primeiroNome ? `Olá, ${esc(d.primeiroNome)}.` : "Olá.";
-  const corpo = `
-    ${paragrafo(`${ola} Tentamos fazer a pré-autorização da caução de <strong>${brl(c.valor)}</strong> ${cartaoTxt(c)}, para o aluguel da sua <strong>${esc(d.titulo)}</strong>, mas o banco não aprovou. Normalmente é falta de limite disponível.`)}
-    ${paragrafo("Para a bolsa ser enviada, precisamos da caução. Você pode liberar limite nesse cartão (tentamos de novo amanhã) ou informar outro cartão de crédito agora. Pedimos que resolva em até <strong>48 horas</strong>; depois desse prazo o aluguel pode ser cancelado, com devolução integral do valor pago.")}
-    ${botao(linkCartao(c.pedido_id), "Informar outro cartão")}
-    ${paragrafo(`<span style="font-size:13px;color:#7a7268">Se precisar de ajuda, fale com a curadoria pelo <a href="${WHATSAPP}" style="color:#1a1714">WhatsApp</a>.</span>`)}`;
-  const tipo = `caucao_recusada_${c.provider_card_id || "cartao"}`;
-  const cliente = await enviarUmaVez(db, c.pedido_id, tipo, d.email,
-    `Precisamos da caução da sua ${d.titulo}`, moldura("The Bag Room · Caução", "A caução não foi aprovada", corpo));
-  const loja = await enviarUmaVez(db, c.pedido_id, `${tipo}_loja`, adminEmail,
-    `Caução recusada — pedido ${d.pedido.numero || d.pedido.id.slice(0, 8)}`,
-    moldura("Admin · Caução", "Caução recusada", `<table style="width:100%;border-collapse:collapse">
-      ${linha("Pedido", esc(d.pedido.numero || d.pedido.id.slice(0, 8)))}
-      ${linha("Bolsa", esc(d.titulo))}
-      ${linha("Cliente", `${esc(d.nome)}<br>${esc(d.email)} · ${esc(d.cadastro?.celular || "-")}`)}
-      ${linha("Caução", `${brl(c.valor)} · ${cartaoTxt(c)}`)}
-      ${linha("Motivo", esc(c.ultima_falha || "-"))}
-    </table>${paragrafo("A cliente recebeu um e-mail com o link para trocar o cartão e o sistema tenta de novo amanhã. Não envie a bolsa sem a caução aprovada.")}`, false));
-  return { cliente, loja };
-}
-
-async function caucaoRenovacaoFalhou(db: SupabaseClient, caucaoId: string) {
-  const x = await dadosCaucao(db, caucaoId);
-  if (!x) return { ignored: true };
-  const { c, d } = x;
-  return { loja: await enviarUmaVez(db, c.pedido_id, `caucao_renovacao_${new Date().toISOString().slice(0, 10)}`, adminEmail,
-    `Caução não renovada — pedido ${d.pedido.numero || d.pedido.id.slice(0, 8)}`,
-    moldura("Admin · Caução", "A renovação da caução falhou", `<table style="width:100%;border-collapse:collapse">
-      ${linha("Pedido", esc(d.pedido.numero || d.pedido.id.slice(0, 8)))}
-      ${linha("Bolsa", esc(d.titulo))}
-      ${linha("Cliente", `${esc(d.nome)}<br>${esc(d.email)} · ${esc(d.cadastro?.celular || "-")}`)}
-      ${linha("Caução atual", `${brl(c.valor)} · vence em ${dataBR(c.expira_em)}`)}
-      ${linha("Motivo", esc(c.ultima_falha || "-"))}
-    </table>${paragrafo("A caução atual continua valendo até o vencimento. O sistema tenta renovar de novo amanhã; se continuar falhando, fale com a cliente.")}`, false)) };
-}
-
 // ---------- rotas ----------
 async function novoAluguel(db: SupabaseClient, pedidoId: string) {
   const d = await carregarPedido(db, pedidoId);
@@ -522,12 +456,6 @@ Deno.serve(async (req) => {
     if (body?.acao === "pagamentos_pendentes") return json({ pedidos: await pagamentosPendentes(db), sacolas: await sacolasParadas(db), avisos: await avisosLivres(db) });
     if (body?.acao === "rastreio") { const id = t(body?.rastreio_id); if (!UUID.test(id)) return json({ error: "invalid_rastreio" }, 400); return json(await bolsaACaminho(db, id)); }
     if (body?.acao === "devolvido") { const id = t(body?.pedido_id); if (!UUID.test(id)) return json({ error: "invalid_pedido" }, 400); return json(await bolsaRecebida(db, id)); }
-    if (["caucao_lembrete", "caucao_recusada", "caucao_renovacao_falhou"].includes(body?.acao)) {
-      const id = t(body?.caucao_id); if (!UUID.test(id)) return json({ error: "invalid_caucao" }, 400);
-      if (body.acao === "caucao_lembrete") return json(await caucaoLembrete(db, id));
-      if (body.acao === "caucao_recusada") return json(await caucaoRecusada(db, id));
-      return json(await caucaoRenovacaoFalhou(db, id));
-    }
     if (body?.acao === "indicacao") { const id = t(body?.cupom_id); if (!UUID.test(id)) return json({ error: "invalid_cupom" }, 400); return json(await creditoIndicacao(db, id)); }
     const pedidoId = t(body?.pedido_id);
     if (!UUID.test(pedidoId)) return json({ error: "invalid_pedido" }, 400);
