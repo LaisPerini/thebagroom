@@ -74,7 +74,7 @@ serve(async (req) => {
         if (antesDaDevolucao && caucao.provider_card_id && caucao.provider_customer_id) {
           await supabase.from("caucoes").update({ status: "agendada", agendada_para: new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10), lembrete_enviado_em: agora, tentativas: 0, ultima_tentativa_em: null, ultima_falha: "Pré-autorização encerrada pela Stone; nova reserva agendada", raw_response: resumoCobranca(charge, ""), updated_at: agora }).eq("id", caucao.id).eq("status", "autorizada");
         } else {
-          await supabase.from("caucoes").update({ status: "cancelada", liberada_em: agora, raw_response: resumoCobranca(charge, ""), updated_at: agora }).eq("id", caucao.id);
+          await supabase.from("caucoes").update({ status: "cancelada", liberada_em: agora, ultima_falha: `Encerrada pela Stone em ${new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10).split("-").reverse().join("/")}`, raw_response: resumoCobranca(charge, ""), updated_at: agora }).eq("id", caucao.id).eq("status", "autorizada");
         }
       }
       return json({ received: true });

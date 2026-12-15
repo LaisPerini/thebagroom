@@ -7,7 +7,9 @@
 //   { acao: "rodar" }                               -> pg_cron, 1x por dia (segredo EMAIL_WORKER_SECRET):
 //        1) avisa a cliente 2 dias antes da reserva da caução;
 //        2) faz as pré-autorizações agendadas que chegaram no dia (e tenta de novo as recusadas);
-//        3) renova cauções que vencem em até 3 dias com o aluguel ainda em andamento.
+//        3) renova cauções que vencem em até 3 dias com o aluguel ainda em andamento;
+//        0) antes de tudo, confere na Stone as cauções reservadas: se a Stone encerrou alguma
+//           sozinha (ex.: prazo da pré-autorização), grava a data (não depende do webhook).
 //   { acao: "trocar_cartao", pedido_id, card_token } -> a cliente (logada) informa outro cartão;
 //        se a data da reserva já chegou, a pré-autorização é feita na hora.
 //   { acao: "autorizar_agora", caucao_id }           -> admin: faz a pré-autorização agendada agora.
@@ -197,6 +199,27 @@ async function rodar(db: SupabaseClient) {
   const hoje = hojeSP();
   const resultado: Record<string, unknown> = { lembretes: [], autorizadas: [], recusadas: [], renovadas: [], renovacao_falhou: [] };
   const campos = "id,pedido_id,status,valor,agendada_para,lembrete_enviado_em,tentativas,ultima_tentativa_em,provider_customer_id,provider_card_id,provider_authorization_id,expira_em,aluguel_pedidos!inner(status)";
+
+  // 0) Conferência na Stone das cauções reservadas.
+  const { data: reservadas } = await db.from("caucoes").select("id,pedido_id,autorizada_em,provider_authorization_id,provider_card_id,provider_customer_id,aluguel_pedidos!inner(status)")
+    .eq("status", "autorizada").eq("provider", "stone").not("provider_authorization_id", "is", null);
+  resultado.encerradas_pela_stone = [];
+  for (const c of reservadas ?? []) {
+    const r = await stone(secretKey, `/charges/${c.provider_authorization_id}`, "GET");
+    if (!r.ok || !["canceled", "failed"].includes(String(r.data?.status))) continue;
+    const agora = new Date().toISOString();
+    const dias = c.autorizada_em ? Math.round((Date.now() - new Date(c.autorizada_em).getTime()) / 864e5) : null;
+    const nota = `Encerrada pela Stone em ${dataBR(hoje)}${dias !== null ? ` (${dias} dias depois da reserva)` : ""}`;
+    const statusPedido = String((c as any).aluguel_pedidos?.status ?? "");
+    const antesDaDevolucao = EM_ANDAMENTO.filter((s) => s !== "devolvido").includes(statusPedido);
+    if (antesDaDevolucao && c.provider_card_id && c.provider_customer_id) {
+      // Aluguel ainda em andamento e cartão salvo: nova reserva hoje mesmo (passo 2 abaixo).
+      await db.from("caucoes").update({ status: "agendada", agendada_para: hoje, lembrete_enviado_em: agora, tentativas: 0, ultima_tentativa_em: null, ultima_falha: `${nota}; nova reserva agendada`, raw_response: resumoCobranca(r.data, c.pedido_id), updated_at: agora }).eq("id", c.id).eq("status", "autorizada");
+    } else {
+      await db.from("caucoes").update({ status: "cancelada", liberada_em: agora, ultima_falha: nota, raw_response: resumoCobranca(r.data, c.pedido_id), updated_at: agora }).eq("id", c.id).eq("status", "autorizada");
+    }
+    (resultado.encerradas_pela_stone as string[]).push(c.id);
+  }
 
   // 1) Aviso 2 dias antes.
   const { data: avisos } = await db.from("caucoes").select(campos).eq("status", "agendada").is("lembrete_enviado_em", null)

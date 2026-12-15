@@ -1769,7 +1769,15 @@ const dias=c.expira_em?Math.ceil((new Date(c.expira_em)-new Date())/864e5):null;
 if(dias!==null)info+=` · ${dias>0?`vence em ${dias} dia(s)`:"prazo vencido"}`;
 acoes=`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn small" onclick="acaoCaucaoStone('liberar','${c.id}',${Number(c.valor)})">Liberar caução</button><button class="btn secondary small" onclick="acaoCaucaoStone('capturar','${c.id}',${Number(c.valor)})">Cobrar caução</button></div>`;
 }
-return `<div class="detail"><span>Caução no cartão (Stone)</span><strong>${info}</strong>${acoes}</div>`;
+// Histórico com datas: quando foi reservada e quando terminou (por você ou pela Stone).
+const dtc=v=>v?new Date(v).toLocaleDateString("pt-BR"):"";
+const hist=[];
+if(c.autorizada_em)hist.push(`Reservada no cartão em ${dtc(c.autorizada_em)}`);
+if(c.status==="liberada"&&c.liberada_em)hist.push(`Liberada por você em ${dtc(c.liberada_em)}`);
+if(c.status==="cancelada"&&c.liberada_em)hist.push(/Stone/i.test(c.ultima_falha||"")?`Encerrada pela Stone em ${dtc(c.liberada_em)}${c.autorizada_em?` · ficou ${Math.round((new Date(c.liberada_em)-new Date(c.autorizada_em))/864e5)} dia(s) reservada`:""}`:`Cancelada em ${dtc(c.liberada_em)}`);
+if(c.status==="capturada"&&c.capturada_em)hist.push(`Cobrada em ${dtc(c.capturada_em)}${c.motivo_captura?` · ${String(c.motivo_captura).replace(/[<>&"]/g,"")}`:""}`);
+const histHtml=hist.length?`<span style="display:block;margin-top:6px;font-size:12px;font-weight:400;opacity:.75">${hist.join("<br>")}</span>`:"";
+return `<div class="detail"><span>Caução no cartão (Stone)</span><strong>${info}${histHtml}</strong>${acoes}</div>`;
 }
 // Compara o nome digitado no cartão com o nome do cadastro.
 // Aceita abreviações comuns ("MARIA S OLIVEIRA") e ignora acentos e "de/da/dos".
@@ -2471,6 +2479,10 @@ cartao_final,
 cartao_bandeira,
 cartao_nome,
 expira_em,
+autorizada_em,
+liberada_em,
+capturada_em,
+motivo_captura,
 created_at
 )
 `)
