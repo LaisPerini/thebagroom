@@ -1465,6 +1465,7 @@ return `
 <div class="detail"><span>Total</span><strong>${moeda(pedido.valor_total)}</strong></div>
 <div class="detail"><span>Caução</span><strong>${moeda(pedido.valor_caucao_total)}</strong></div>
 ${blocoCaucaoStone(pedido)}
+${blocoNomeCartao(pedido)}
 <div class="detail"><span>Pagamento</span><strong>${pagamento ? pagamentoLabels[pagamento.status] || pagamento.status : "Ainda não iniciado"}</strong></div>
 <div class="detail"><span>Envio</span><strong>${envio?.codigo_rastreio || "Não informado"}</strong></div>
 <div class="detail"><span>Devolução</span><strong>${devolucao?.codigo_rastreio || "Não informado"}</strong></div>
@@ -1750,6 +1751,27 @@ if(dias!==null)info+=` · ${dias>0?`vence em ${dias} dia(s)`:"prazo vencido"}`;
 acoes=`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn small" onclick="acaoCaucaoStone('liberar','${c.id}',${Number(c.valor)})">Liberar caução</button><button class="btn secondary small" onclick="acaoCaucaoStone('capturar','${c.id}',${Number(c.valor)})">Cobrar caução</button></div>`;
 }
 return `<div class="detail"><span>Caução no cartão (Stone)</span><strong>${info}</strong>${acoes}</div>`;
+}
+// Compara o nome digitado no cartão com o nome do cadastro.
+// Aceita abreviações comuns ("MARIA S OLIVEIRA") e ignora acentos e "de/da/dos".
+function partesNome(nome){
+const ignorar=new Set(["DE","DA","DO","DAS","DOS","E"]);
+return String(nome||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z ]/g," ").split(/\s+/).filter(p=>p&&!ignorar.has(p));
+}
+function nomeCartaoConfere(nomeCartao,nomeCadastro){
+const cartao=partesNome(nomeCartao), cadastro=partesNome(nomeCadastro);
+if(!cartao.length||!cadastro.length)return null;
+if(cartao[0]!==cadastro[0])return false;
+return cartao.slice(1).every(p=>cadastro.slice(1).some(c=>c===p||(p.length===1&&c.startsWith(p))));
+}
+function blocoNomeCartao(pedido){
+const c=caucaoStoneAtual(pedido);
+if(!c||!c.cartao_nome)return "";
+const cadastro=clienteDoPedido(pedido)?.nome_completo;
+const confere=nomeCartaoConfere(c.cartao_nome,cadastro);
+const nome=String(c.cartao_nome).replace(/[<>&"]/g,"");
+const aviso=confere===false?`<span style="display:block;margin-top:4px;color:#9b2c2c;font-weight:600">⚠ Diferente do cadastro — confirme com a cliente antes de enviar</span>`:confere?`<span style="display:block;margin-top:4px;color:#2f6b3a">✓ Confere com o cadastro</span>`:"";
+return `<div class="detail"><span>Nome no cartão</span><strong>${nome}</strong>${aviso}</div>`;
 }
 async function acaoCaucaoStone(acao,caucaoId,valorMax){
 const body={acao,caucao_id:caucaoId};
@@ -2411,6 +2433,7 @@ valor,
 valor_capturado,
 cartao_final,
 cartao_bandeira,
+cartao_nome,
 expira_em,
 created_at
 )
