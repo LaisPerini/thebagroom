@@ -2206,7 +2206,7 @@ if(filtro){ document.getElementById("buscaPedidos").value = filtro; renderPedido
 }
 
 function cardKpi(rotulo, valor, nota, destino, filtro = ""){
-const tom=/despesa|desp\./i.test(rotulo)?" tom-saida":/faturamento|receita/i.test(rotulo)?" tom-entrada":"";
+const tom=/despesa|desp\./i.test(rotulo)?" tom-saida":/faturamento|receita|economia/i.test(rotulo)?" tom-entrada":"";
 return `<button class="stat-card kpi${tom}" type="button" onclick="navegarDashboard('${destino}','${filtro}')"><div class="stat-label">${rotulo}</div><div class="stat-value">${valor}</div><div class="kpi-note">${nota}</div></button>`;
 }
 
@@ -2341,7 +2341,8 @@ cardKpi("Capital investido",Number(capital||0).toLocaleString("pt-BR",{style:"cu
 cardKpi("Valor Loja",Number(valorLojaTotal||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0,minimumFractionDigits:0}),"Soma dos valores de loja informados","bolsas"),
 cardKpi("Receita acumulada",Number(receita||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0,minimumFractionDigits:0}),"Pagamentos aprovados","pedidos"),
 cardKpi("Capital recuperado",retorno.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%",`${recuperadas} bolsa(s) atingiram o valor pago`,"bolsas"),
-cardKpi("Bolsas sem aluguel",semAluguel,"Oportunidade de ação comercial","bolsas")
+cardKpi("Bolsas sem aluguel",semAluguel,"Oportunidade de ação comercial","bolsas"),
+cardKpi("Economia na compra",Number(diferencaTotal||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0,minimumFractionDigits:0}),"Valor de loja menos o que você pagou","bolsas")
 ].join("");
 document.getElementById("portfolioTableBody").innerHTML=ordenarPortfolio(dados).map(x=>`<tr class="${x.valorPago>0&&x.faturamento>=x.valorPago?'recovered':''}">
 <td data-label="Slug"><strong>${safeText(x.b.slug||"—")}</strong></td>
