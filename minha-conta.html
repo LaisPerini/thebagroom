@@ -523,11 +523,11 @@ body { background: #f4f4f2 !important; }
 .mc .mc-logout, .mc .mc-pill { border-radius: 999px !important; }
 .mc .mc-link { border-radius: 0 !important; }
 
-/* Topo em degradê: Aqua Splash bem claro indo para o cinza */
+/* Topo branco liso com faixa Aqua Splash */
 .mc-hero { position: relative; overflow: hidden; padding: 30px; border-radius: 24px;
-  background: linear-gradient(135deg, #eef8f8 0%, #d6e4e5 45%, #9ea5a8 100%); box-shadow: var(--mc-shadow); }
-.mc-hero::after { content: ''; position: absolute; right: -70px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; border: 1px solid rgba(23, 22, 19, .1); }
-.mc-hero::before { content: ''; position: absolute; right: -20px; bottom: -140px; width: 260px; height: 260px; border-radius: 50%; border: 1px solid rgba(23, 22, 19, .07); }
+  background: #fff; border: 1px solid var(--mc-line); border-top: 4px solid var(--mc-aqua); box-shadow: var(--mc-shadow); }
+.mc-hero::after { content: ''; position: absolute; right: -70px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; border: 1px solid rgba(133, 206, 209, .35); }
+.mc-hero::before { content: ''; position: absolute; right: -20px; bottom: -140px; width: 260px; height: 260px; border-radius: 50%; border: 1px solid rgba(133, 206, 209, .25); }
 .mc-hero-inner { position: relative; z-index: 1; display: flex; align-items: center; gap: 18px; }
 .mc-avatar { flex: none; width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--mc-aqua);
   font: 400 30px/1 var(--mc-serif); box-shadow: 0 0 0 1px var(--mc-aqua), 0 0 0 5px rgba(255, 255, 255, .5); }
@@ -541,7 +541,7 @@ body { background: #f4f4f2 !important; }
 .mc-logout svg { width: 15px; height: 15px; }
 .mc-logout:hover { background: rgba(255, 255, 255, .6); }
 .mc-stats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 24px; }
-.mc-stats div { padding: 15px 16px; border-radius: 14px; background: rgba(255, 255, 255, .7); backdrop-filter: blur(4px); }
+.mc-stats div { padding: 15px 16px; border-radius: 14px; background: #f4f4f2; backdrop-filter: blur(4px); }
 .mc-stats strong { display: block; font: 400 30px/1 var(--mc-serif); color: var(--mc-ink); }
 .mc-stats span { display: block; margin-top: 7px; font-size: 11px; font-weight: 500; color: #55575a; }
 
