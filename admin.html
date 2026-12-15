@@ -835,6 +835,8 @@ background:#9b2c2c;
 }
 </style>
 <link rel="stylesheet" href="/admin-theme.css?v=20261215-1">
+<link rel="stylesheet" href="/admin-dark.css?v=20261215-1">
+<meta name="theme-color" content="#07080a">
 <script src="/cookie-preferences.js?v=20261110-1" defer></script>
 </head>
 
@@ -2265,11 +2267,11 @@ const ctx = canvas.getContext("2d"); ctx.scale(scale,scale); const w=canvas.widt
 const {inicio,fim,dias} = intervaloDashboard(); const pontos=[];
 for(let i=0;i<dias;i++){const d=new Date(inicio);d.setDate(d.getDate()+i);if(d>fim)break;const key=dataISO(d);const valor=lista.filter(p=>dataISO(new Date(p.created_at))===key).map(p=>pagamentoAprovado(p)).filter(Boolean).reduce((s,p)=>s+Number(p.valor||0),0);pontos.push({key,valor});}
 const max=Math.max(...pontos.map(p=>p.valor),1), pad={l:10,r:10,t:12,b:28}, cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
-ctx.clearRect(0,0,w,h);ctx.strokeStyle="#e7dfd5";ctx.lineWidth=1;
+ctx.clearRect(0,0,w,h);ctx.strokeStyle="#262a31";ctx.lineWidth=1;
 for(let i=0;i<4;i++){const y=pad.t+(ch/3)*i;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke();}
-if(!pontos.length)return;ctx.beginPath();pontos.forEach((p,i)=>{const x=pad.l+(pontos.length===1?cw/2:i*cw/(pontos.length-1));const y=pad.t+ch-(p.valor/max)*ch;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.strokeStyle="#a8824b";ctx.lineWidth=3;ctx.lineJoin="round";ctx.stroke();
-ctx.lineTo(w-pad.r,pad.t+ch);ctx.lineTo(pad.l,pad.t+ch);ctx.closePath();const grad=ctx.createLinearGradient(0,pad.t,0,h);grad.addColorStop(0,"rgba(168,130,75,.24)");grad.addColorStop(1,"rgba(168,130,75,0)");ctx.fillStyle=grad;ctx.fill();
-ctx.fillStyle="#777";ctx.font="10px Inter";ctx.textAlign="left";ctx.fillText(dataBR(pontos[0].key).slice(0,5),pad.l,h-7);ctx.textAlign="right";ctx.fillText(dataBR(pontos[pontos.length-1].key).slice(0,5),w-pad.r,h-7);
+if(!pontos.length)return;ctx.beginPath();pontos.forEach((p,i)=>{const x=pad.l+(pontos.length===1?cw/2:i*cw/(pontos.length-1));const y=pad.t+ch-(p.valor/max)*ch;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.strokeStyle="#c9a46a";ctx.lineWidth=3;ctx.lineJoin="round";ctx.stroke();
+ctx.lineTo(w-pad.r,pad.t+ch);ctx.lineTo(pad.l,pad.t+ch);ctx.closePath();const grad=ctx.createLinearGradient(0,pad.t,0,h);grad.addColorStop(0,"rgba(201,164,106,.28)");grad.addColorStop(1,"rgba(201,164,106,0)");ctx.fillStyle=grad;ctx.fill();
+ctx.fillStyle="#747a84";ctx.font="10px Inter";ctx.textAlign="left";ctx.fillText(dataBR(pontos[0].key).slice(0,5),pad.l,h-7);ctx.textAlign="right";ctx.fillText(dataBR(pontos[pontos.length-1].key).slice(0,5),w-pad.r,h-7);
 }
 
 function renderAttention(dados){

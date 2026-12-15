@@ -1,0 +1,206 @@
+/* =========================================================
+   The Bag Room — Painel Admin em modo escuro ("sistema")
+   Carregado depois do admin-theme.css. Só aparência.
+   Fundo quase preto, letras brancas, champagne como destaque
+   e cores de status (verde, vermelho, âmbar, azul).
+   ========================================================= */
+:root {
+  color-scheme: dark;
+  --adm-ink: #eceae6;          /* texto principal */
+  --adm-ink-soft: #d9d6d0;
+  --adm-muted: #a3a7ae;
+  --adm-faint: #747a84;
+  --adm-line: #262a31;
+  --adm-line-soft: #1e2127;
+  --adm-paper: #0b0c0e;        /* fundo da página */
+  --adm-card: #131519;         /* cartões */
+  --adm-tint: #191c21;         /* blocos dentro dos cartões */
+  --adm-gold: #c9a46a;
+  --adm-gold-soft: #d9bb88;
+  --adm-green: #5fc28a;
+  --adm-green-tint: rgba(95, 194, 138, .12);
+  --adm-red: #ef7a6d;
+  --adm-red-tint: rgba(239, 122, 109, .12);
+  --adm-amber: #e3b25f;
+  --adm-amber-tint: rgba(227, 178, 95, .13);
+  --adm-blue: #7fb0ff;
+  --adm-blue-tint: rgba(127, 176, 255, .12);
+  --adm-field: #0f1114;
+  --adm-field-line: #2c3139;
+}
+
+html, body { background: var(--adm-paper); color: var(--adm-ink); }
+::selection { background: rgba(201, 164, 106, .35); color: #fff; }
+a { color: var(--adm-gold-soft); }
+
+/* ---------- Barra lateral / topo no celular ---------- */
+.sidebar { background: #07080a; border-right: 1px solid var(--adm-line-soft); }
+.sidebar .brand { color: #fff; }
+.nav button { color: rgba(255, 255, 255, .5); }
+.nav button:hover, .nav button.active { color: #fff; }
+.nav button::before { background: var(--adm-gold); }
+.sidebar-note { color: rgba(255, 255, 255, .35); border-top-color: var(--adm-line-soft); }
+@media (max-width: 1040px) {
+  .sidebar { border-right: 0; border-bottom: 1px solid var(--adm-line); }
+  .nav { border-top-color: var(--adm-line-soft); }
+}
+
+.topbar { border-bottom-color: var(--adm-line); }
+h1, h2, h3, .locked h1 { color: #fff; }
+.eyebrow { color: var(--adm-gold); }
+
+/* ---------- Botões ---------- */
+.btn { background: #eceae6; border-color: #eceae6; color: #0b0c0e; }
+.btn:hover { background: #fff; border-color: #fff; }
+.btn.secondary { background: transparent; color: var(--adm-ink); border-color: #3a3f48; }
+.btn.secondary:hover { background: var(--adm-tint); border-color: var(--adm-muted); }
+.btn.approve { background: var(--adm-green); border-color: var(--adm-green); color: #07150d; }
+.btn.reject { background: var(--adm-red); border-color: var(--adm-red); color: #1c0806; }
+.btn.admin-delete { background: transparent; color: var(--adm-red); border-color: rgba(239, 122, 109, .4); }
+.btn.admin-delete:hover { background: var(--adm-red); border-color: var(--adm-red); color: #1c0806; }
+.btn:disabled { opacity: .45; }
+
+/* ---------- Cartões e blocos ---------- */
+.card, .stat-card, .empty, .order-card, .client-card, .dashboard-card,
+.dashboard-kpis, .av-item, .investment-table tr, .data-table tr {
+  background: var(--adm-card);
+  border-color: var(--adm-line);
+  box-shadow: none;
+}
+.stat-value, .kpi .stat-value {
+  color: #fff;
+  font-family: var(--adm-sans);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.01em;
+}
+.stat-label { color: var(--adm-faint); }
+.kpi:hover, .kpi:focus-visible { background: var(--adm-tint); }
+.dashboard-kpis .kpi { box-shadow: 1px 0 0 var(--adm-line), 0 1px 0 var(--adm-line); }
+.detail, .client-card .detail, .doc-link, .doc-empty, .ga-metric, .service-state, .dashboard-empty, .investment-placeholder {
+  background: var(--adm-tint);
+  border-color: var(--adm-line-soft);
+  color: var(--adm-ink);
+}
+.detail strong, .doc-empty strong { color: #fff; }
+.order-client, .client-muted, .panel-intro, .message, .kpi-note, .dashboard-status, .av-meta, .lucro-nota { color: var(--adm-muted); }
+.message.error, .desp-erro { color: var(--adm-red); }
+.message.success { color: var(--adm-green); }
+
+/* ---------- Campos ---------- */
+#app input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+#app select,
+#app textarea,
+.search {
+  background: var(--adm-field) !important;
+  color: var(--adm-ink) !important;
+  border-color: var(--adm-field-line) !important;
+}
+#app input::placeholder, #app textarea::placeholder { color: #5d636c; }
+#app input:focus, #app select:focus, #app textarea:focus, .search:focus {
+  border-color: var(--adm-gold) !important;
+  box-shadow: 0 0 0 3px rgba(201, 164, 106, .18) !important;
+  outline: none;
+}
+.field input[readonly] { background: var(--adm-tint) !important; color: var(--adm-muted) !important; }
+#app input[type="checkbox"], #app input[type="radio"] { accent-color: var(--adm-gold); }
+.checkbox-row label, .field label, .desp-grid label, .desp-filtro { color: var(--adm-muted); }
+.price-grid input[data-auto="1"] { color: var(--adm-gold-soft) !important; }
+
+/* Campos de data: no iPhone o Safari deixa a caixa mais larga que as outras */
+#app .field input[type="date"],
+#app .field input[type="datetime-local"],
+#app .field input[type="time"],
+#app .desp-grid input[type="date"],
+#app .desp-grid input[type="datetime-local"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+  height: 42px;
+  min-height: 42px;
+  line-height: 20px;
+  text-align: left;
+}
+#app input[type="date"]::-webkit-date-and-time-value,
+#app input[type="datetime-local"]::-webkit-date-and-time-value,
+#app input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+#app input::-webkit-calendar-picker-indicator { filter: invert(.8); }
+.field, .desp-grid > *, .form-grid > *, .controls > * { min-width: 0; }
+
+/* ---------- Abas de filtro ---------- */
+.client-filters { border-bottom-color: var(--adm-line); }
+.client-filter { color: var(--adm-muted); }
+.client-filter:hover, .client-filter.active { color: #fff; }
+.client-filter.active { border-color: var(--adm-gold); }
+
+/* ---------- Selos de status ---------- */
+.badge, .status-pill, .av-tag { background: #23272e; color: var(--adm-ink); }
+.badge.pending { background: var(--adm-amber-tint); color: var(--adm-amber); }
+.badge.approved { background: var(--adm-green-tint); color: var(--adm-green); }
+.badge.rejected, .status-pill.danger { background: var(--adm-red-tint); color: var(--adm-red); }
+.order-number { color: var(--adm-gold); }
+
+/* ---------- Dashboard ---------- */
+.attention-item { background: var(--adm-tint); border-color: var(--adm-line); border-left-color: var(--adm-gold); color: var(--adm-ink); }
+.attention-item:hover { background: #20242a; }
+.attention-item.urgent { background: rgba(239, 122, 109, .07); border-left-color: var(--adm-red); }
+.attention-item.info { border-left-color: var(--adm-blue); }
+.attention-count { color: #fff; }
+.chart-summary strong, .ga-metric strong { color: #fff; font-family: var(--adm-sans); font-weight: 600; }
+.data-table th { color: var(--adm-faint); border-bottom-color: var(--adm-line); }
+.data-table td { border-bottom-color: var(--adm-line-soft); color: var(--adm-ink); }
+.data-table tr.clickable:hover { background: var(--adm-tint); }
+.bag-rank { border-bottom-color: var(--adm-line-soft); }
+.bag-thumb { background: var(--adm-tint); }
+.fav-bar, .desp-bar { background: #23272e; }
+.fav-bar i, .desp-bar i { background: var(--adm-gold); }
+
+/* Portfólio (planilha das bolsas) */
+.portfolio-excel th, .portfolio-mobile th { background: #07080a !important; color: #fff !important; }
+.portfolio-excel tr, .portfolio-excel td, .portfolio-mobile tr, .portfolio-mobile td { background: var(--adm-card) !important; color: var(--adm-ink); }
+.portfolio-excel tbody tr:nth-child(even) td, .portfolio-mobile tbody tr:nth-child(even) td { background: #16191d !important; }
+.portfolio-excel tbody tr:hover td { background: #1d2127 !important; }
+.portfolio-excel th, .portfolio-excel td, .portfolio-mobile th, .portfolio-mobile td { border-color: var(--adm-line) !important; }
+.portfolio-totals td { background: var(--adm-amber-tint) !important; border-top-color: var(--adm-gold) !important; color: #fff; }
+.money-emphasis { color: #fff; }
+.money-suggested { color: var(--adm-gold-soft); }
+.investment-table td:before, .portfolio-excel td:before, .portfolio-mobile td:before, .desp-table td::before { color: var(--adm-faint); }
+
+/* Despesas e lucro */
+.desp-table th { color: var(--adm-faint); border-color: var(--adm-line); }
+.desp-table td, .desp-table tr, .desp-cat { border-color: var(--adm-line-soft); }
+.desp-table tr { background: var(--adm-card); }
+.desp-valor, .lucro-valor { color: #fff; }
+.meta-abaixo { color: var(--adm-red) !important; background: var(--adm-red-tint) !important; }
+.meta-ok { color: var(--adm-green) !important; }
+.lucro-neg, .lucro-neg .stat-value { color: var(--adm-red) !important; }
+.lucro-bars i { background: var(--adm-gold); }
+.lucro-bars i.d, .lucro-legenda i.d { background: #4a505a; }
+
+/* Avaliações */
+.av-notas { color: var(--adm-gold); }
+.av-txt { color: var(--adm-ink); }
+.av-toggle { color: var(--adm-muted); }
+
+/* Tela de carregamento */
+.locked { background: var(--adm-paper); }
+.locked .card { background: var(--adm-card); border-color: var(--adm-line); }
+
+/* Barras de rolagem discretas no computador */
+@media (hover: hover) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--adm-paper); }
+  ::-webkit-scrollbar-thumb { background: #2a2e35; border-radius: 10px; border: 2px solid var(--adm-paper); }
+}
+
+/* Aviso de cookies, no tom escuro */
+#tbr-cookie-panel { background: #07080a !important; color: var(--adm-ink) !important; border-top-color: var(--adm-line) !important; }
+#tbr-cookie-panel strong { color: #fff !important; }
+#tbr-cookie-panel p { color: var(--adm-muted) !important; }
+#tbr-cookie-panel a { color: var(--adm-gold-soft) !important; }
+#tbr-cookie-panel button { background: transparent !important; color: var(--adm-ink) !important; border-color: #3a3f48 !important; }
+#tbr-cookie-panel button[data-choice="yes"] { background: #eceae6 !important; color: #0b0c0e !important; border-color: #eceae6 !important; }
