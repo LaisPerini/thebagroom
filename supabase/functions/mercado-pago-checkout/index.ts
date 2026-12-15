@@ -48,7 +48,7 @@ serve(async(req)=>{
    items:[{id:pedido.id,title:`Aluguel ${bolsaNome}`,description:`Pedido ${pedido.numero??pedido.id}`,quantity:1,currency_id:"BRL",unit_price:valorTotal}],
    payer:{email:authData.user.email},external_reference:pedido.id,
    back_urls:{success:`${siteUrl}/aluguel.html?pedido=${pedido.id}&pagamento=success`,failure:`${siteUrl}/aluguel.html?pedido=${pedido.id}&pagamento=failure`,pending:`${siteUrl}/aluguel.html?pedido=${pedido.id}&pagamento=pending`},
-   payment_methods:{excluded_payment_types:[{id:"ticket"},{id:"bank_transfer"},{id:"atm"},{id:"debit_card"},{id:"prepaid_card"}],excluded_payment_methods:[{id:"pix"}],installments:1},
+   payment_methods:{excluded_payment_types:[{id:"ticket"},{id:"bank_transfer"},{id:"atm"},{id:"debit_card"},{id:"prepaid_card"}],excluded_payment_methods:[{id:"pix"}],installments:3},
    auto_return:"approved",notification_url:`${supabaseUrl}/functions/v1/mercado-pago-webhook`,statement_descriptor:"THE BAG ROOM",metadata:{pedido_id:pedido.id,numero:pedido.numero}
   };
   const preferenceResponse=await fetch("https://api.mercadopago.com/checkout/preferences",{method:"POST",headers:{Authorization:`Bearer ${mercadoPagoAccessToken}`,"Content-Type":"application/json"},body:JSON.stringify(preferencePayload)});
