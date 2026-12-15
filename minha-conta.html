@@ -495,12 +495,13 @@ body { background: #f4f4f2 !important; }
   --mc-ink-2: #2b2824;
   --mc-gold: #a8824b;
   --mc-gold-2: #c9a46a;
-  /* Cor de destaque: azul-petróleo (textos e detalhes) */
-  --mc-acc: #1b5563;
-  --mc-acc-2: #6fb0bf;
-  --mc-acc-tint: #edf4f6;
-  --mc-acc-line: #cfe2e7;
-  --mc-acc-glow: rgba(111, 176, 191, .1);
+  /* Cor de destaque: Aqua Splash (Pantone 2027) */
+  --mc-aqua: #85CED1;            /* PANTONE 14-4812 Aqua Splash, cor do ano 2027 */
+  --mc-acc: #2e7b7e;             /* o mesmo tom, mais fechado, para textos pequenos ficarem legíveis */
+  --mc-acc-2: #85CED1;
+  --mc-acc-tint: #eef8f8;
+  --mc-acc-line: #c9e9ea;
+  --mc-acc-glow: rgba(133, 206, 209, .12);
   --mc-champ: #e9dcc6;
   --mc-champ-tint: #f6efe3;
   --mc-cream: #f1f1ef;
@@ -528,8 +529,8 @@ body { background: #f4f4f2 !important; }
 .mc-hero::after { content: ''; position: absolute; right: -70px; bottom: -90px; width: 260px; height: 260px; border-radius: 50%; border: 1px solid rgba(23, 22, 19, .1); }
 .mc-hero::before { content: ''; position: absolute; right: -20px; bottom: -140px; width: 260px; height: 260px; border-radius: 50%; border: 1px solid rgba(23, 22, 19, .07); }
 .mc-hero-inner { position: relative; z-index: 1; display: flex; align-items: center; gap: 18px; }
-.mc-avatar { flex: none; width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; background: var(--mc-ink); color: var(--mc-acc-2);
-  font: 400 30px/1 var(--mc-serif); box-shadow: 0 0 0 4px rgba(255, 255, 255, .45); }
+.mc-avatar { flex: none; width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--mc-aqua);
+  font: 400 30px/1 var(--mc-serif); box-shadow: 0 0 0 1px var(--mc-aqua), 0 0 0 5px rgba(255, 255, 255, .5); }
 .mc-hero-text { flex: 1; min-width: 0; }
 .mc-eyebrow { margin: 0 0 6px; font-size: 10px; font-weight: 700; letter-spacing: .24em; text-transform: uppercase; color: var(--mc-acc); }
 .mc-title { margin: 0; font: 400 clamp(30px, 4.6vw, 44px)/1.05 var(--mc-serif); color: var(--mc-ink); }
