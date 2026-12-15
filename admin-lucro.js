@@ -94,7 +94,8 @@
   }
 
   function kpi(rotulo, valor, nota, sinal) {
-    return `<div class="stat-card kpi${typeof sinal === 'number' && sinal < 0 ? ' lucro-neg' : ''}"><div class="stat-label">${rotulo}</div><div class="stat-value">${valor}</div><div class="kpi-note">${nota}</div></div>`;
+    const tom = /despesa/i.test(rotulo) ? ' tom-saida' : /receita/i.test(rotulo) ? ' tom-entrada' : '';
+    return `<div class="stat-card kpi${tom}${typeof sinal === 'number' && sinal < 0 ? ' lucro-neg' : ''}"><div class="stat-label">${rotulo}</div><div class="stat-value">${valor}</div><div class="kpi-note">${nota}</div></div>`;
   }
 
   async function atualizar() {

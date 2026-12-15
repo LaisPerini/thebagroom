@@ -178,8 +178,8 @@ h1, h2, h3, .locked h1 { color: #fff; }
 .meta-abaixo { color: var(--adm-red) !important; background: var(--adm-red-tint) !important; }
 .meta-ok { color: var(--adm-green) !important; }
 .lucro-neg, .lucro-neg .stat-value { color: var(--adm-red) !important; }
-.lucro-bars i { background: var(--adm-gold); }
-.lucro-bars i.d, .lucro-legenda i.d { background: #4a505a; }
+.lucro-bars i.r, .lucro-legenda i.r { background: var(--adm-green); }
+.lucro-bars i.d, .lucro-legenda i.d { background: var(--adm-red); }
 
 /* Avaliações */
 .av-notas { color: var(--adm-gold); }
@@ -204,3 +204,50 @@ h1, h2, h3, .locked h1 { color: #fff; }
 #tbr-cookie-panel a { color: var(--adm-gold-soft) !important; }
 #tbr-cookie-panel button { background: transparent !important; color: var(--adm-ink) !important; border-color: #3a3f48 !important; }
 #tbr-cookie-panel button[data-choice="yes"] { background: #eceae6 !important; color: #0b0c0e !important; border-color: #eceae6 !important; }
+
+/* ---------- Cores por significado ----------
+   Entradas (faturamento, receita) em verde; saídas (despesas) em vermelho. */
+.stat-label, .kpi .stat-label { color: var(--adm-gold-soft); }
+.tom-entrada .stat-value, .tom-entrada .stat-label { color: var(--adm-green) !important; }
+.tom-saida .stat-value, .tom-saida .stat-label { color: var(--adm-red) !important; }
+#despTotal, #despTotalAno, .desp-valor { color: var(--adm-red) !important; }
+td[data-label="Receita"], td[data-label="Fat."] { color: var(--adm-green) !important; }
+td[data-label="Despesas"], td[data-label="Desp."] { color: var(--adm-red) !important; }
+td[data-label="Lucro"] { color: var(--adm-green) !important; font-weight: 700; }
+td[data-label="Lucro"].lucro-neg, td[data-label="Lucro"].lucro-valor.lucro-neg { color: var(--adm-red) !important; }
+th[data-sort="fat"], th[data-sort="receita"] { color: var(--adm-green) !important; }
+th[data-sort="desp"] { color: var(--adm-red) !important; }
+
+/* Retorno por bolsa no celular: título de cada bloco em destaque, com divisória */
+.portfolio-mobile h3 {
+  color: var(--adm-gold) !important;
+  font-family: var(--adm-sans) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: .18em !important;
+  text-transform: uppercase;
+  margin: 0 0 12px !important;
+}
+.portfolio-mobile section + section {
+  margin-top: 28px !important;
+  padding-top: 24px;
+  border-top: 1px solid var(--adm-gold);
+}
+
+/* Linha de total das tabelas: letra menor e bem forte, para caber */
+.portfolio-totals td {
+  font-weight: 800 !important;
+  font-size: 12px !important;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+
+/* Números grandes menores no celular */
+@media (max-width: 640px) {
+  .stat-value, .kpi .stat-value { font-size: 21px !important; letter-spacing: -.02em; }
+  .stat-label { font-size: 9px !important; letter-spacing: .14em !important; }
+  .portfolio-mobile section:nth-child(1) th:first-child, .portfolio-mobile section:nth-child(1) td:first-child,
+  .portfolio-mobile section:nth-child(4) th:first-child, .portfolio-mobile section:nth-child(4) td:first-child { width: 27% !important; }
+  .portfolio-mobile section:nth-child(3) th:first-child, .portfolio-mobile section:nth-child(3) td:first-child { width: 22% !important; }
+  .portfolio-mobile .portfolio-totals td { font-size: 9.5px !important; letter-spacing: -.03em; padding-left: 2px !important; padding-right: 3px !important; }
+}
