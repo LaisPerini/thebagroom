@@ -1184,6 +1184,69 @@ function periodoTemConflito(dataInicio, dias){
   return false;
 }
 
+/* Folga logística: o calendário só libera datas em que cabe o aluguel inteiro
+   (postagem + dias de uso + volta pelo correio), sem encostar em outra reserva. */
+const PRAZO_ENVIO_ESTIMADO = 2;
+const PRAZO_VOLTA_ESTIMADO = 2;
+
+function menorPlanoDias(){
+  const valores = [...document.querySelectorAll('input[name="dias"]')].map(r => Number(r.value)).filter(n => n > 0);
+  return valores.length ? Math.min(...valores) : 4;
+}
+
+function somarDiasUteisFolga(data, dias){
+  const atual = new Date(data);
+  let contador = 0;
+  while(contador < Number(dias || 0)){
+    atual.setDate(atual.getDate() + 1);
+    if(ehDiaUtil(atual)) contador++;
+  }
+  return atual;
+}
+
+function proximoDiaUtilFolga(data){
+  const atual = new Date(data);
+  atual.setDate(atual.getDate() + 1);
+  while(!ehDiaUtil(atual)) atual.setDate(atual.getDate() + 1);
+  return atual;
+}
+
+function janelaLogistica(inicio, dias, prazoIda, prazoVolta, retiraNaLoja, devolveNaLoja){
+  const janelaInicio = retiraNaLoja ? new Date(inicio) : subtrairDiasUteis(diaUtilAnterior(inicio), prazoIda);
+  const fimUso = new Date(inicio);
+  fimUso.setDate(fimUso.getDate() + Number(dias));
+  const janelaFim = devolveNaLoja ? fimUso : somarDiasUteisFolga(proximoDiaUtilFolga(fimUso), prazoVolta);
+  return [janelaInicio, janelaFim];
+}
+
+function intervaloOcupado(inicio, fim){
+  for(let d = new Date(inicio); d <= fim; d.setDate(d.getDate() + 1)){
+    if(datasBloqueadasSet.has(chaveData(d))) return true;
+  }
+  return false;
+}
+
+function dataInicioSemEspaco(data){
+  if(!datasBloqueadasSet.size) return false;
+  const [inicio, fim] = janelaLogistica(data, menorPlanoDias(), PRAZO_ENVIO_ESTIMADO, PRAZO_VOLTA_ESTIMADO, false, false);
+  return intervaloOcupado(inicio, fim);
+}
+
+function periodoEscolhidoConflita(dataInicio, dias){
+  if(!datasBloqueadasSet.size || !dataInicio || !dias) return false;
+  const ida = freteIdaSelecionado, volta = freteVoltaSelecionado;
+  const [inicio, fim] = janelaLogistica(
+    dataInicio, dias,
+    Number(ida?.prazo || PRAZO_ENVIO_ESTIMADO), Number(volta?.prazo || PRAZO_VOLTA_ESTIMADO),
+    ida?.nome === "Retirar", volta?.nome === "Retirar"
+  );
+  return intervaloOcupado(inicio, fim);
+}
+
+function avisoConflitoPeriodo(){
+  setReservaStatus("Esse período não cabe antes da próxima reserva desta bolsa (contando envio e devolução). Escolha outra data ou um período menor.", "erro");
+}
+
 async function iniciarCalendario(){
   try{
     const { data: bolsa, error: bolsaError } = await aluguelSupabase
@@ -1225,7 +1288,7 @@ async function iniciarCalendario(){
       dateFormat: "d/m/Y",
       minDate: new Date().fp_incr(3),
       disableMobile: true,
-      disable: datasBloqueadas,
+      disable: [dataInicioSemEspaco],
       onChange: () => atualizarDevolucao()
     });
 
@@ -1267,10 +1330,18 @@ if(!dias || !dataInput) return;
 let partes = dataInput.split("/");
 let data = new Date(partes[2], partes[1]-1, partes[0]);
 
+const inicioEscolhido = new Date(data);
 data.setDate(data.getDate() + parseInt(dias.value));
 
 document.getElementById('devolucao').innerHTML =
 `Devolução prevista: <strong>${data.toLocaleDateString('pt-BR')}</strong>`;
+
+if(periodoEscolhidoConflita(inicioEscolhido, parseInt(dias.value))){
+  avisoConflitoPeriodo();
+  return false;
+}
+setReservaStatus("", "");
+return true;
 }
 
 /*  FRETE COM SELEÇÃO */
@@ -1399,6 +1470,12 @@ function obterDataPostagemLimiteISO(){
 
 function validarPrazoEntrega(mostrarMensagem = true){
   dataPostagemLimiteAtual = null;
+
+  const diasMarcados = document.querySelector('input[name="dias"]:checked');
+  if(periodoEscolhidoConflita(dataInicioSelecionadaObj(), Number(diasMarcados?.value || 0))){
+    if(mostrarMensagem) avisoConflitoPeriodo();
+    return false;
+  }
 
   if(!freteIdaSelecionado || freteIdaSelecionado.nome === "Retirar"){
     return true;
