@@ -1624,3 +1624,38 @@ body.tbr-product .opcao.active[data-melhor]::after { color: #d7b46a; }
   body.tbr-product .tbr-gallery-count:not(#tbr-z) { background-color: rgba(255,255,255,.88) !important; }
   body.tbr-product .tbr-mobile-rent:not(#tbr-z) { background-color: rgba(255,255,255,.96) !important; }
 }
+
+/* ===== Celular: topo da vitrine em cinza com degradê e legenda no estilo editorial (16/12/2026). No computador nada muda. ===== */
+@media (max-width: 760px) {
+  body.tbr-catalog:not(.tbr-scrolled) .site-header:not(#tbr-z) { background-color: #f4f4f3 !important; }
+  body.tbr-catalog .rental-hero:not(#tbr-z) {
+    background: linear-gradient(180deg, #f4f4f3 0%, #efefee 45%, #e6e6e5 100%) !important;
+  }
+  body.tbr-catalog .rental-hero-content:not(#tbr-z),
+  body.tbr-catalog .rental-hero-media:not(#tbr-z) { background: transparent !important; }
+  body.tbr-catalog .rental-hero-media:not(#tbr-z) { padding-bottom: 30px !important; }
+  /* Legenda: marca em versalete espaçado e nome em itálico */
+  body.tbr-catalog .hero-feature-caption:not(#tbr-z) {
+    font: 400 15px/1.1 var(--tbr-serif) !important;
+    letter-spacing: .3em !important;
+    color: var(--tbr-ink) !important;
+    padding-top: 10px !important;
+  }
+  body.tbr-catalog .hero-feature-caption:not(#tbr-z) span {
+    margin-top: 4px !important;
+    padding-right: 128px !important;
+    font: italic 400 27px/1.08 var(--tbr-serif) !important;
+  }
+  body.tbr-catalog .hero-feature-caption:not(#tbr-z)::after {
+    right: 22px !important;
+    bottom: 2px !important;
+    padding: 11px 14px !important;
+    border: 1px solid var(--tbr-ink) !important;
+    font: 500 10px/1 var(--tbr-sans) !important;
+    letter-spacing: .18em !important;
+    text-transform: uppercase !important;
+  }
+  /* Fotos do catálogo: todas no mesmo cinza da caixa */
+  body.tbr-catalog .grid .card .img-box img:not(#tbr-z),
+  .tbr-rec-img img:not(#tbr-z) { mix-blend-mode: multiply !important; }
+}

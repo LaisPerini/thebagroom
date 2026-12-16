@@ -630,10 +630,10 @@
   else addEventListener('load', iniciar, { once: true });
 })();
 
-/* Celular: fotos do catálogo com fundo cinza neutro (versões em /img/vitrine-m/). No computador nada muda. (16/12/2026) */
+/* Celular: fotos do catálogo com fundo cinza neutro (versões em /img/vitrine-c/). No computador nada muda. (16/12/2026) */
 (function () {
   if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) return;
-  var DE = '/img/vitrine/', PARA = '/img/vitrine-m/';
+  var DE = '/img/vitrine/', PARA = '/img/vitrine-c/';
   function troca(el) {
     if (!el || el.nodeType !== 1) return;
     ['src', 'srcset', 'data-src', 'data-fotos'].forEach(function (a) {
