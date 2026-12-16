@@ -218,7 +218,7 @@ white-space:nowrap;
 }
 
 .badge.light{
-background:#f5f5f4;
+background:#f2eee7;
 color:#594b3a;
 }
 
@@ -311,7 +311,7 @@ color:#fff;
 }
 
 .progress-step.done{
-background:#f5f5f4;
+background:#f2eee7;
 border-color:#e6d8c4;
 color:#594b3a;
 }
@@ -486,7 +486,7 @@ body{padding:16px 0;}
 
 .menu-mobile-inner a:hover { opacity: 0.6; }
 </style>
-  <link rel="stylesheet" href="/luxury-refresh.css?v=20261216-cinza">
+  <link rel="stylesheet" href="/luxury-refresh.css?v=20261216-7">
 <style>
 /* ===== Minha Conta — cartões claros e bem separados, topo cinza e cor de destaque ===== */
 body { background: #f4f4f2 !important; }
@@ -742,7 +742,14 @@ body { background: #f4f4f2 !important; }
   .mc-card { padding: 20px 18px; }
 }
 </style>
-<script src="/cookie-preferences.js?v=20261216-2" defer></script>
+<script src="/cookie-preferences.js?v=20261216-1" defer></script>
+<style id="tbr-mobile-cores">
+/* Celular: cinza bem clarinho no lugar do areia/bege (16/12/2026). No computador nada muda. */
+@media (max-width: 760px) {
+  .badge.light:not(#tbr-z) { background-color:#f5f5f4 !important; }
+  .progress-step.done:not(#tbr-z) { background-color:#f5f5f4 !important; }
+}
+</style>
 </head>
 
 <body>
@@ -885,7 +892,7 @@ body { background: #f4f4f2 !important; }
 
 
 <script src="/bag-manual-photos.js?v=20261111-3"></script>
-<script src="/capas-vitrine.js?v=20261216-cinza"></script>
+<script src="/capas-vitrine.js?v=20261110-1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/stone-config.js?v=20261214"></script>
 <script>
@@ -1354,6 +1361,6 @@ function toggleMenuMobile() {
   if (menu) menu.classList.toggle('open');
 }
 </script>
-  <script src="/luxury-refresh.js?v=20261216-5"></script>
+  <script src="/luxury-refresh.js?v=20261216-4"></script>
 </body>
 </html>

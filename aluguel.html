@@ -880,7 +880,7 @@ width:6px;
 height:6px;
 border:0;
 border-radius:50%;
-background:#c4c4c2;
+background:#c8beb3;
 padding:0;
 }
 
@@ -1260,7 +1260,7 @@ body {
   }
 }
 </style>
-  <link rel="stylesheet" href="/luxury-refresh.css?v=20261216-cinza">
+  <link rel="stylesheet" href="/luxury-refresh.css?v=20261216-7">
   <style>:where(h1.tbr-title){font-size:1.5em;margin-block:.83em;font-weight:bold;}
 
     /* Hierarquia dos cards: a marca é o título principal. */
@@ -1286,9 +1286,15 @@ body {
       text-transform: uppercase !important;
     }
   </style>
-<script src="/cookie-preferences.js?v=20261216-2" defer></script>
+<script src="/cookie-preferences.js?v=20261216-1" defer></script>
 <script>document.documentElement.classList.add('tbr-carregando');setTimeout(function(){document.documentElement.classList.remove('tbr-carregando')},4000);</script>
 <style id="tbr-carregando-css">.tbr-carregando .info>.preco,.tbr-carregando .info .opcoes,.tbr-carregando .tbr-caution>span,.tbr-carregando .info .detalhes,.tbr-carregando .tbr-mobile-rent>span,.tbr-carregando .grid .card .preco,.tbr-carregando .week-price{opacity:0}.info>.preco,.info .opcoes,.tbr-caution>span,.info .detalhes,.tbr-mobile-rent>span,.grid .card .preco,.week-price{transition:opacity .25s ease}</style>
+<style id="tbr-mobile-cores">
+/* Celular: cinza bem clarinho no lugar do areia/bege (16/12/2026). No computador nada muda. */
+@media (max-width: 760px) {
+  .hero-feature-dot:not(#tbr-z) { background-color:#c4c4c2 !important; }
+}
+</style>
 </head>
 
 <body>
@@ -2365,8 +2371,8 @@ const visiveis = cards.filter(card => !card.classList.contains('oculto'));
 window.addEventListener('load', prepararCatalogo);
 </script>
 
-  <script src="/luxury-refresh.js?v=20261216-5"></script>
+  <script src="/luxury-refresh.js?v=20261216-4"></script>
   <script src="/bag-fields.js?v=20261111-1"></script>
-  <script src="/vitrine.js?v=20261216-cinza"></script>
+  <script src="/vitrine.js?v=20261129-1"></script>
 </body>
 </html>

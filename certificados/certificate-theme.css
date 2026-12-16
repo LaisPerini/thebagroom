@@ -2,7 +2,7 @@
   --cert-ink:#171614;
   --cert-muted:#6b675f;
   --cert-line:#dcd7cf;
-  --cert-paper:#ffffff;
+  --cert-paper:#fffefa;
   --cert-canvas:#f3f0ea;
 }
 
@@ -234,7 +234,7 @@ body.tbr-editorial .internal-title{
   .menu-mobile{
     width:min(86%,340px)!important;
     padding-top:74px!important;
-    background:#ffffff!important;
+    background:#fffefa!important;
   }
 
   .menu-mobile-inner{gap:0!important;padding:0 28px!important}
@@ -286,4 +286,9 @@ body.tbr-editorial .internal-title{
 
   .certificate-card{padding:8px!important}
   body .footer-luxo{margin:58px 20px 0!important;width:calc(100% - 40px)!important;min-width:0}
+}
+
+/* Celular: cinza bem clarinho no lugar do areia (16/12/2026). No computador nada muda. */
+@media (max-width: 760px) {
+  .menu-mobile:not(#tbr-z) { background-color:#ffffff !important; }
 }
