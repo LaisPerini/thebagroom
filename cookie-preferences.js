@@ -2,10 +2,19 @@
   'use strict';
   const key = 'tbr-cookie-choice-v2', measurement = 'G-KPVTBY5VK8', pixel = '2137282516870735';
   let choice = null, loaded = false;
+  // Acessos da própria loja não entram no GA4 nem no Pixel. O aparelho fica marcado ao abrir o admin
+  // ou com ?interno=1 em qualquer página (?interno=0 desfaz).
+  let interno = false;
+  try {
+    const q = new URLSearchParams(location.search).get('interno');
+    if (q === '1') localStorage.setItem('tbr-interno', '1');
+    if (q === '0') localStorage.removeItem('tbr-interno');
+    interno = localStorage.getItem('tbr-interno') === '1';
+  } catch (_) {}
   try { const saved = JSON.parse(localStorage.getItem(key)); if (saved?.version === 2 && typeof saved.analytics === 'boolean' && Date.now() - saved.at < 180 * 86400000 && saved.at <= Date.now()) choice = saved; } catch (_) {}
-  window['ga-disable-' + measurement] = !choice?.analytics;
+  window['ga-disable-' + measurement] = interno || !choice?.analytics;
   function loadAnalytics() {
-    if (loaded || !choice?.analytics) return;
+    if (loaded || interno || !choice?.analytics) return;
     loaded = true; window['ga-disable-' + measurement] = false;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
@@ -18,7 +27,7 @@
   }
   // Pixel da Meta (Instagram/Facebook): só com a mesma permissão dos cookies de análise
   function loadPixel() {
-    if (window.fbq) return;
+    if (window.fbq || interno) return;
     const n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
     if (!window._fbq) window._fbq = n;
     n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
