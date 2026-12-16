@@ -41,7 +41,45 @@
     return sec;
   }
 
-  function funil(eventos) {
+  // Quais bolsas foram vistas: visualizações das páginas /aluguel/<bolsa> nos últimos 30 dias.
+  function bolsasVistas(paginas) {
+    const lista = typeof bolsas !== 'undefined' && Array.isArray(bolsas) ? bolsas : [];
+    const porSlug = new Map(lista.map(b => [b.slug, b]));
+    const totais = new Map();
+    for (const p of paginas || []) {
+      const m = String(p.pagePath || '').match(/^\/aluguel\/([^\/?#.]+)(?:\.html)?\/?$/);
+      if (!m || m[1] === 'bolsa') continue;
+      totais.set(m[1], (totais.get(m[1]) || 0) + num(p.screenPageViews));
+    }
+    const linhas = [...totais].map(([slug, v]) => {
+      const b = porSlug.get(slug);
+      const nome = b ? [b.marca && !String(b.nome || '').toLowerCase().includes(String(b.marca).toLowerCase()) ? b.marca : '', b.nome, b.cor ? `· ${b.cor}` : ''].filter(Boolean).join(' ') : slug;
+      return { slug, nome, valor: v };
+    }).sort((a, b) => b.valor - a.valor);
+    const det = el('details', 'margin-top:10px');
+    const sum = el('summary', 'cursor:pointer;font-size:12px;color:var(--adm-gold,#a8824b);letter-spacing:.04em;list-style-position:inside', `Ver quais bolsas (${linhas.length})`);
+    det.append(sum);
+    const box = el('div', 'margin-top:8px;padding:4px 12px 8px;background:#181b20;border-radius:4px');
+    if (!linhas.length) box.append(el('p', 'font-size:12px;color:#9aa0a8', 'Nenhuma página de bolsa no período.'));
+    const max = Math.max(1, ...linhas.map(l => l.valor));
+    for (const l of linhas) {
+      const item = el('div', 'padding:8px 0;border-bottom:1px solid #262a31');
+      const cab = el('div', 'display:flex;gap:12px;justify-content:space-between;align-items:baseline');
+      const a = el('a', 'font-size:12px;color:inherit;text-decoration:none;min-width:0;overflow-wrap:anywhere', l.nome);
+      a.href = `/aluguel/${l.slug}.html`; a.target = '_blank'; a.rel = 'noopener';
+      const sub = el('span', 'display:block;font-size:11px;color:#8b9099', `/aluguel/${l.slug}.html ↗`);
+      const nomeBox = el('div', 'min-width:0'); nomeBox.append(a, sub);
+      cab.append(nomeBox, el('strong', 'white-space:nowrap;font-size:13px', fmt(l.valor)));
+      const trilho = el('div', 'height:4px;background:#23272e;margin-top:6px;border-radius:2px;overflow:hidden');
+      trilho.append(el('div', `height:4px;background:var(--adm-gold,#a8824b);width:${l.valor / max * 100}%`));
+      item.append(cab, trilho); box.append(item);
+    }
+    box.append(el('p', 'margin:8px 0 0;font-size:11px;color:#8b9099', 'Visualizações da página de cada bolsa nos últimos 30 dias (uma pessoa pode ver mais de uma vez).'));
+    det.append(box);
+    return det;
+  }
+
+  function funil(eventos, paginas) {
     const mapa = new Map((eventos || []).map(e => [e.eventName, num(e.eventCount)]));
     if (!mapa.has('purchase') && mapa.has('rental_confirmed')) mapa.set('purchase', mapa.get('rental_confirmed'));
     const sec = el('section', 'margin-top:28px');
@@ -58,6 +96,7 @@
       const trilho = el('div', 'height:8px;background:#23272e;margin-top:7px;border-radius:4px;overflow:hidden');
       trilho.append(el('div', `height:8px;background:var(--adm-gold,#a8824b);width:${v / topo * 100}%`));
       item.append(cab, trilho);
+      if (ev === 'view_item') item.append(bolsasVistas(paginas));
       if (i < FUNIL.length - 1) {
         const prox = mapa.get(FUNIL[i + 1][0]) || 0;
         const pct = v ? Math.round(prox / v * 100) : 0;
@@ -75,7 +114,7 @@
     if (!root?.querySelector('.ga-grid') || !d) return;
     root.querySelector('.tbr-ga-extras')?.remove();
     const box = el('div'); box.className = 'tbr-ga-extras';
-    box.append(funil(d.funnelEvents));
+    box.append(funil(d.funnelEvents, d.topPages));
     box.append(lista('De onde vêm as visitas', 'Últimos 30 dias · sessões por canal.',
       (d.sources || []).map(r => ({ nome: CANAIS[r.sessionDefaultChannelGroup] || r.sessionDefaultChannelGroup || 'Não identificado', valor: num(r.sessions) })).sort((a, b) => b.valor - a.valor)));
     box.append(lista('Celular ou computador', 'Últimos 30 dias · pessoas por tipo de aparelho.',
