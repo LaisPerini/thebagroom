@@ -22,22 +22,28 @@
 
   function el(tag, css, text) { const e = document.createElement(tag); if (css) e.style.cssText = css; if (text !== undefined) e.textContent = text; return e; }
 
-  function lista(titulo, nota, linhas) {
+  function lista(titulo, nota, linhas, limite) {
     const sec = el('section', 'margin-top:28px');
     sec.append(el('h3', '', titulo));
     if (nota) { const p = el('p', '', nota); p.className = 'message'; sec.append(p); }
     const max = Math.max(1, ...linhas.map(l => l.valor));
     const total = linhas.reduce((s, l) => s + l.valor, 0) || 1;
     if (!linhas.length) sec.append(el('p', '', 'Sem dados no período.'));
-    for (const l of linhas) {
+    let alvo = sec, resto = null;
+    linhas.forEach((l, idx) => {
+      if (limite && idx === limite) {
+        resto = el('details', 'margin-top:12px');
+        resto.append(el('summary', 'cursor:pointer;font-size:12px;color:var(--adm-gold,#a8824b);letter-spacing:.04em', `Ver mais (${linhas.length - limite})`));
+        sec.append(resto); alvo = resto;
+      }
       const item = el('div', 'padding:10px 0;border-bottom:1px solid var(--adm-line-soft,#2a2e35)');
       const cab = el('div', 'display:flex;gap:12px;justify-content:space-between;align-items:baseline');
       cab.append(el('span', 'font-size:13px;min-width:0;overflow-wrap:anywhere', l.nome));
       cab.append(el('strong', 'white-space:nowrap', `${fmt(l.valor)} · ${Math.round(l.valor / total * 100)}%`));
       const trilho = el('div', 'height:5px;background:#23272e;margin-top:7px;border-radius:3px;overflow:hidden');
       trilho.append(el('div', `height:5px;background:var(--adm-gold,#a8824b);width:${l.valor / max * 100}%`));
-      item.append(cab, trilho); sec.append(item);
-    }
+      item.append(cab, trilho); alvo.append(item);
+    });
     return sec;
   }
 
@@ -120,7 +126,7 @@
     box.append(lista('Celular ou computador', 'Últimos 30 dias · pessoas por tipo de aparelho.',
       (d.devices || []).map(r => ({ nome: APARELHOS[String(r.deviceCategory).toLowerCase()] || r.deviceCategory, valor: num(r.activeUsers) })).sort((a, b) => b.valor - a.valor)));
     box.append(lista('Cidades', 'Últimos 30 dias · as 10 cidades com mais pessoas.',
-      (d.cities || []).map(r => ({ nome: r.city === '(not set)' ? 'Não identificada' : r.city, valor: num(r.activeUsers) }))));
+      (d.cities || []).map(r => ({ nome: r.city === '(not set)' ? 'Não identificada' : r.city, valor: num(r.activeUsers) })), 5));
     const grid = root.querySelector('.ga-grid');
     grid.after(box);
   }
