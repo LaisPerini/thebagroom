@@ -1558,10 +1558,10 @@ body .tbr-drawer .tbr-drawer-secondary a + a { border-left: 1px solid rgba(17, 1
 body .tbr-drawer .tbr-drawer-secondary a:active { background: #e8e6e2 !important; }
 
 /* Valor por dia nos botões de período (atributos definidos pelo luxury-refresh.js).
-   Todos os quadrados com a mesma altura; o selo fica preso no rodapé do quadro sem mudar o tamanho. */
+   Quadrados baixos e iguais: preço + uma linha pequena; o de menor valor por dia tem essa linha em dourado. */
 body.tbr-product .opcoes { grid-auto-rows: 1fr !important; }
-body.tbr-product .opcao { position: relative; min-height: 84px !important; align-content: center; padding: 12px 6px 18px !important; }
-body.tbr-product .opcao[data-por-dia]::after { content: attr(data-por-dia); display: block; margin-top: 5px; font-size: 10.5px; letter-spacing: .02em; color: var(--tbr-muted, #8a8279); font-weight: 400; text-transform: none; }
+body.tbr-product .opcao { min-height: 60px !important; align-content: center; padding: 9px 6px !important; }
+body.tbr-product .opcao[data-por-dia]::after { content: attr(data-por-dia); display: block; margin-top: 3px; font-size: 10px; letter-spacing: .02em; color: var(--tbr-muted, #8a8279); font-weight: 400; text-transform: none; }
 body.tbr-product .opcao.active[data-por-dia]::after { color: rgba(255,255,255,.72); }
-body.tbr-product .opcao[data-melhor]::before { content: attr(data-melhor); position: absolute; left: 0; right: 0; bottom: 7px; font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: #a8824b; font-weight: 600; text-align: center; }
-body.tbr-product .opcao.active[data-melhor]::before { color: #d7b46a; }
+body.tbr-product .opcao[data-melhor]::after { color: #a8824b; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+body.tbr-product .opcao.active[data-melhor]::after { color: #d7b46a; }

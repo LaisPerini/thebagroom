@@ -519,7 +519,7 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', juntarCaucao, { once: true });
   else juntarCaucao();
 
-  // Valor por dia embaixo de cada período ("R$ 327 por dia") e selo no de menor valor por dia.
+  // Valor por dia embaixo de cada período ("R$ 327/dia"); o de menor valor por dia ganha "· melhor valor".
   // Vai em atributos mostrados por CSS (::after/::before), para não mudar o texto do botão que
   // outras partes do site leem (barra fixa do celular, sacola, checkout).
   const porDia = () => document.querySelectorAll('.opcoes').forEach((box) => {
@@ -531,9 +531,10 @@
     }).filter(Boolean);
     const menor = itens.length > 1 ? Math.min(...itens.map((i) => i.dia)) : null;
     itens.forEach(({ el, dia }) => {
-      const txt = 'R$ ' + dia.toLocaleString('pt-BR') + ' por dia';
+      const melhor = menor !== null && dia === menor;
+      const txt = 'R$ ' + dia.toLocaleString('pt-BR') + '/dia' + (melhor ? ' · melhor valor' : '');
       if (el.getAttribute('data-por-dia') !== txt) el.setAttribute('data-por-dia', txt);
-      if (menor !== null && dia === menor) el.setAttribute('data-melhor', 'Melhor valor por dia'); else el.removeAttribute('data-melhor');
+      if (melhor) el.setAttribute('data-melhor', '1'); else el.removeAttribute('data-melhor');
     });
   });
   const iniciarPorDia = () => {
