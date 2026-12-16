@@ -95,8 +95,8 @@ body.tbr-home .tbr-m-card { display: block; padding: 0; background: transparent;
 body.tbr-home .tbr-m-card .week-price { display: block; margin-top: 8px; font: 400 13px/1.4 var(--tbr-sans); color: var(--tbr-ink); }
 
 /* Showroom */
-body.tbr-home .tbr-m-showroom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 120px; background: #f3eee7; }
-.tbr-m-showroom-img { display: flex; align-items: center; justify-content: center; min-height: 640px; overflow: hidden; background: #e9e1d5; }
+body.tbr-home .tbr-m-showroom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 120px; background: #f5f5f4; }
+.tbr-m-showroom-img { display: flex; align-items: center; justify-content: center; min-height: 640px; overflow: hidden; background: #eeeeec; }
 .tbr-m-showroom-img img { width: 76%; mix-blend-mode: multiply; }
 .tbr-m-showroom-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 64px clamp(40px, 6vw, 96px); }
 body.tbr-home .tbr-m-showroom h2 { margin: 14px 0 18px !important; font: 400 clamp(34px, 3.1vw, 46px)/1.08 var(--tbr-serif) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tbr-ink) !important; text-align: left !important; }
@@ -308,3 +308,11 @@ body.tbr-home .tbr-m-hero-link { animation-delay: 1.3s; }
   html body.tbr-home .newsletter-section { margin-top: 24px !important; padding-top: 40px !important; padding-bottom: 48px !important; }
   html body.tbr-home .newsletter-inner { padding-top: 0 !important; padding-bottom: 0 !important; }
 }
+
+/* Fundos: branco + cinza bem clarinho (16/12/2026) */
+html body.tbr-home { background: #fff !important; }
+html body.tbr-home .tbr-m-maisons,
+html body.tbr-home .newsletter-section,
+html body.tbr-home .newsletter-inner { background: #f5f5f4 !important; }
+html body.tbr-home .tbr-m-maisons { padding-bottom: 56px !important; }
+html body.tbr-home .newsletter-section input { background: #fff !important; }
