@@ -2,7 +2,7 @@
   --cert-ink:#171614;
   --cert-muted:#6b675f;
   --cert-line:#dcd7cf;
-  --cert-paper:#fffefa;
+  --cert-paper:#ffffff;
   --cert-canvas:#f3f0ea;
 }
 
@@ -234,7 +234,7 @@ body.tbr-editorial .internal-title{
   .menu-mobile{
     width:min(86%,340px)!important;
     padding-top:74px!important;
-    background:#fffefa!important;
+    background:#ffffff!important;
   }
 
   .menu-mobile-inner{gap:0!important;padding:0 28px!important}

@@ -33,12 +33,12 @@
     if (document.getElementById('tbr-cond-css')) return;
     const st = document.createElement('style'); st.id = 'tbr-cond-css';
     st.textContent = `
-.tbr-cond{margin:22px 0 18px;padding:18px 0 4px;border-top:1px solid #e7e1d8}
+.tbr-cond{margin:22px 0 18px;padding:18px 0 4px;border-top:1px solid #e6e6e4}
 .tbr-cond-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px}
 .tbr-cond-rot{font:600 10px/1 Inter,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#7a7268}
 .tbr-cond-nivel{font:400 20px/1.1 "DM Serif Display",Georgia,serif;color:#1a1714}
 .tbr-cond-barra{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.tbr-cond-barra i{display:block;height:3px;background:#e7e1d8}
+.tbr-cond-barra i{display:block;height:3px;background:#e6e6e4}
 .tbr-cond-barra i.on{background:#1a1714}
 .tbr-cond-escala{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px}
 .tbr-cond-escala span{font:500 10px/1.3 Inter,Arial,sans-serif;letter-spacing:.04em;color:#766e64;text-align:center}
@@ -113,7 +113,7 @@
     st.textContent = `
 .tbr-det-btn{display:none}
 @media ${CEL}{
-  .tbr-det-btn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 0;padding:18px 0;background:none;border:0;border-top:1px solid #e7e1d8;border-bottom:1px solid #e7e1d8;font:600 11px/1 Inter,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#1a1714;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tbr-det-btn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 0;padding:18px 0;background:none;border:0;border-top:1px solid #e6e6e4;border-bottom:1px solid #e6e6e4;font:600 11px/1 Inter,Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#1a1714;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .tbr-det-btn::after{content:"";width:12px;height:12px;flex:none;background:linear-gradient(#1a1714,#1a1714) center/12px 1px no-repeat,linear-gradient(#1a1714,#1a1714) center/1px 12px no-repeat;transition:transform .3s ease}
   .tbr-det-btn[aria-expanded="true"]{border-bottom-color:transparent}
   .tbr-det-btn[aria-expanded="true"]::after{transform:rotate(45deg)}

@@ -1,7 +1,7 @@
 :root {
   --tbr-ink: #171613;
   --tbr-muted: #57534d;
-  --tbr-line: #dedbd4;
+  --tbr-line: #e0e0de;
   --tbr-paper: #fff;
   --tbr-stone: #f5f5f4;
   --tbr-sand: #e8e8e6;
@@ -485,7 +485,7 @@ body.tbr-catalog .hero-feature-dot {
   padding: 0 !important;
   border: 0 !important;
   border-radius: 50% !important;
-  background: #c8beb3 !important;
+  background: #c4c4c2 !important;
   letter-spacing: 0 !important;
   transition: width .2s ease, background-color .2s ease;
 }
@@ -559,7 +559,7 @@ body.tbr-product .produto {
   row-gap: 0 !important;
   align-items: start !important;
 }
-/* Mesmo fundo das fotos da vitrine (#f6f4f0); as fotos brancas se misturam a ele */
+/* Mesmo fundo das fotos da vitrine (#f5f5f4); as fotos brancas se misturam a ele */
 body.tbr-product .galeria { width: 100% !important; max-width: none !important; min-width: 0; background: #f5f5f4 !important; }
 body.tbr-product .tbr-product-media { grid-column: 1; min-width: 0; }
 body.tbr-product .produto > .info { grid-column: 2; }
@@ -804,7 +804,7 @@ body.tbr-utility label { font-size: 11px !important; font-weight: 600 !important
   grid-template-columns: repeat(3, 1fr) !important;
   gap: 0 !important;
   background: #171613 !important;
-  color: #f7f4ed !important;
+  color: #f5f5f4 !important;
 }
 .footer-luxo::before {
   content: 'THE BAG ROOM';
@@ -821,7 +821,7 @@ body.tbr-utility label { font-size: 11px !important; font-weight: 600 !important
   letter-spacing: .13em !important;
 }
 .footer-luxo .footer-item > span { display: none !important; }
-.footer-luxo .footer-item > .tbr-footer-label { display: block !important; color: #f7f4ed !important; }
+.footer-luxo .footer-item > .tbr-footer-label { display: block !important; color: #f5f5f4 !important; }
 .footer-luxo .footer-content {
   max-height: none !important;
   margin-top: 16px !important;
@@ -1147,7 +1147,7 @@ body.tbr-catalog .hero-feature-dot {
   border-radius: 999px !important;
   font-size: 0 !important;
   line-height: 0 !important;
-  background: #c8beb3 !important;
+  background: #c4c4c2 !important;
   position: relative;
   cursor: pointer;
   transition: width .2s ease, background-color .2s ease;

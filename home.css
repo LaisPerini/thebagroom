@@ -68,7 +68,7 @@ body.tbr-home .tbr-m-hero-text p {
 body.tbr-home .tbr-m-section { width: var(--tbr-page); margin: 0 auto; padding: 120px 0 0; background: transparent; }
 body.tbr-home .tbr-m-title { margin: 0 0 40px !important; text-align: center !important; font: 400 34px/1.15 var(--tbr-serif) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--tbr-ink) !important; }
 .tbr-m-eyebrow { display: block; font: 600 11px/1 var(--tbr-sans); letter-spacing: .22em; text-transform: uppercase; color: var(--tbr-muted); }
-.tbr-m-img { display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; overflow: hidden; background: #f6f4f0; }
+.tbr-m-img { display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; overflow: hidden; background: #f5f5f4; }
 .tbr-m-img img { width: 80%; height: auto; mix-blend-mode: multiply; transition: transform .7s cubic-bezier(.2, .7, .2, 1); }
 a:hover > .tbr-m-img img { transform: scale(1.04); }
 .tbr-m-link { display: inline-block; padding-bottom: 5px; border-bottom: 1px solid var(--tbr-ink); color: var(--tbr-ink) !important; font: 600 12px/1 var(--tbr-sans); letter-spacing: .2em; text-transform: uppercase; text-decoration: none !important; }

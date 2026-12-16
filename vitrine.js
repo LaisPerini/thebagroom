@@ -16,7 +16,7 @@
   // ---------- estilos ----------
   const st = document.createElement('style');
   st.textContent = `
-body.tbr-catalog .grid .card .img-box{position:relative!important;background:#f6f4f0!important;border-radius:0!important}
+body.tbr-catalog .grid .card .img-box{position:relative!important;background:#f5f5f4!important;border-radius:0!important}
 .tbr-trilho{position:absolute;inset:0;display:flex;touch-action:pan-y;will-change:transform}
 .tbr-trilho::-webkit-scrollbar{display:none}
 .tbr-trilho>img{flex:0 0 100%;width:100%!important;height:100%!important;object-fit:cover!important;padding:0!important;min-height:0!important;-webkit-user-drag:none;user-select:none}

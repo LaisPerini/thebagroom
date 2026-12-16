@@ -49,7 +49,7 @@
     .confirmation {
       width: min(720px, 100%);
       background: rgba(255,255,255,.96);
-      border: 1px solid #eee7df;
+      border: 1px solid #ececea;
       border-radius: 28px;
       padding: clamp(28px, 6vw, 52px);
       box-shadow: 0 22px 70px rgba(17,16,15,.10);
@@ -92,8 +92,8 @@
     }
 
     .summary {
-      border-top: 1px solid #eee7df;
-      border-bottom: 1px solid #eee7df;
+      border-top: 1px solid #ececea;
+      border-bottom: 1px solid #ececea;
       padding: 20px 0;
       display: grid;
       gap: 14px;
@@ -245,8 +245,8 @@
 
 .menu-mobile-inner a:hover { opacity: 0.6; }
 
-    .av-bolsa{display:flex;align-items:center;gap:16px;padding:18px 0;border-top:1px solid #eee7df;border-bottom:1px solid #eee7df;margin-bottom:28px}
-    .av-bolsa img{width:72px;height:90px;object-fit:cover;background:#f6f4f0;flex:none}
+    .av-bolsa{display:flex;align-items:center;gap:16px;padding:18px 0;border-top:1px solid #ececea;border-bottom:1px solid #ececea;margin-bottom:28px}
+    .av-bolsa img{width:72px;height:90px;object-fit:cover;background:#f5f5f4;flex:none}
     .av-bolsa small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7a7268;margin-bottom:4px}
     .av-bolsa strong{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:22px;line-height:1.1}
     .av-rot{display:block;margin:0 0 12px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#1a1714;text-align:center}
@@ -255,7 +255,7 @@
     .av-estrelas svg{width:38px;height:38px;fill:none;stroke:#1a1714;stroke-width:1.1;transition:fill .15s ease}
     .av-estrelas button.on svg{fill:#1a1714}
     .av-legenda{min-height:18px;margin:0 0 26px;text-align:center;font-size:13px;color:#7a7268}
-    .av-form textarea{width:100%;min-height:130px;padding:14px;border:1px solid #e7e1d8;background:#fff;font:15px/1.6 Inter,Arial,sans-serif;color:#1a1714;resize:vertical;border-radius:0}
+    .av-form textarea{width:100%;min-height:130px;padding:14px;border:1px solid #e6e6e4;background:#fff;font:15px/1.6 Inter,Arial,sans-serif;color:#1a1714;resize:vertical;border-radius:0}
     .av-form textarea:focus{outline:1px solid #1a1714;outline-offset:0}
     .av-check{text-transform:none!important;letter-spacing:0!important;font-weight:400!important;display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;font-size:13px;line-height:1.5;color:#5f574e;cursor:pointer}
     .av-check input{margin-top:3px;accent-color:#1a1714}
@@ -264,7 +264,7 @@
     .av-form .btn[disabled]{opacity:.5;cursor:default}
     [hidden]{display:none !important}
   </style>
-  <link rel="stylesheet" href="/luxury-refresh.css?v=20261216-6">
+  <link rel="stylesheet" href="/luxury-refresh.css?v=20261216-cinza">
 <script src="/cookie-preferences.js?v=20261216-2" defer></script>
 </head>
 <body>
@@ -310,7 +310,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="/bag-manual-photos.js?v=20261111-3"></script>
-  <script src="/capas-vitrine.js?v=20261110-1"></script>
+  <script src="/capas-vitrine.js?v=20261216-cinza"></script>
   <script>
   (function () {
     const db = supabase.createClient("https://zpyjnqkrsmgpwszqlcrs.supabase.co", "sb_publishable_48rLPZfPRNtRX1kpYm0aWg_aVI1Hi2b");
@@ -382,6 +382,6 @@ function toggleMenuMobile() {
   if (menu) menu.classList.toggle('open');
 }
 </script>
-  <script src="/luxury-refresh.js?v=20261216-4"></script>
+  <script src="/luxury-refresh.js?v=20261216-5"></script>
 </body>
 </html>

@@ -32,11 +32,11 @@
   function css() {
     const st = document.createElement('style');
     st.textContent = `
-.tbr-rec{max-width:1280px;margin:0 auto;padding:72px 40px 24px;border-top:1px solid #e7e1d8}
+.tbr-rec{max-width:1280px;margin:0 auto;padding:72px 40px 24px;border-top:1px solid #e6e6e4}
 .tbr-rec h2{margin:0 0 32px;text-align:center;font:400 34px/1.1 "DM Serif Display",Georgia,serif;color:#1a1714}
 .tbr-rec-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .tbr-rec a{display:block;color:#1a1714;text-decoration:none}
-.tbr-rec-img{position:relative;display:block;aspect-ratio:4/5;background:#f6f4f0;overflow:hidden}
+.tbr-rec-img{position:relative;display:block;aspect-ratio:4/5;background:#f5f5f4;overflow:hidden}
 .tbr-rec-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .45s ease,transform .6s ease}
 .tbr-rec-img img+img{opacity:0}
 @media(hover:hover){.tbr-rec a:hover .tbr-rec-img img+img{opacity:1}.tbr-rec a:hover .tbr-rec-img img:only-child{transform:scale(1.025)}}

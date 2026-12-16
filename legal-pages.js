@@ -12,12 +12,12 @@
 .tbr-legal a{color:#111;text-underline-offset:3px}
 .tbr-legal .eyebrow,.tbr-legal .legal-eyebrow{font:600 11px/1.4 Inter,Arial,sans-serif!important;letter-spacing:.2em!important;text-transform:uppercase;color:#7a7268!important;margin:0 0 16px!important}
 .tbr-legal .updated{font-size:13px!important;color:#7a7268!important;margin:0 0 30px!important}
-.tbr-legal .legal-nav{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 34px;padding:0 0 14px;border-bottom:1px solid #eee5dc}
+.tbr-legal .legal-nav{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 34px;padding:0 0 14px;border-bottom:1px solid #ececea}
 .tbr-legal .legal-nav a{font:600 11px/1.4 Inter,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7a7268;text-decoration:none;padding:6px 0;border-bottom:1px solid transparent}
 .tbr-legal .legal-nav a:hover{color:#111}
 .tbr-legal .legal-nav a[aria-current="page"]{color:#111;border-bottom-color:#111}
 .tbr-legal > p + p{margin-top:14px}
-.tbr-legal .legal-index{margin:28px 0 8px;border:1px solid #eee5dc;background:#faf8f5}
+.tbr-legal .legal-index{margin:28px 0 8px;border:1px solid #ececea;background:#faf8f5}
 .tbr-legal .legal-index summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 18px;font:600 11px/1.4 Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#111}
 .tbr-legal .legal-index summary::-webkit-details-marker{display:none}
 .tbr-legal .legal-index summary::after{content:'+';font:400 18px/1 Inter,Arial,sans-serif;color:#7a7268}
