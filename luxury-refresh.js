@@ -629,3 +629,27 @@
   if (document.readyState === 'complete') iniciar();
   else addEventListener('load', iniciar, { once: true });
 })();
+
+/* Celular: fotos do catálogo com fundo cinza neutro (versões em /img/vitrine-m/). No computador nada muda. (16/12/2026) */
+(function () {
+  if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) return;
+  var DE = '/img/vitrine/', PARA = '/img/vitrine-m/';
+  function troca(el) {
+    if (!el || el.nodeType !== 1) return;
+    ['src', 'srcset', 'data-src', 'data-fotos'].forEach(function (a) {
+      var v = el.getAttribute(a);
+      if (v && v.indexOf(DE) !== -1 && /\.webp/.test(v)) el.setAttribute(a, v.split(DE).join(PARA));
+    });
+  }
+  function varre(raiz) {
+    troca(raiz);
+    if (raiz.querySelectorAll) raiz.querySelectorAll('img, source, [data-fotos]').forEach(troca);
+  }
+  varre(document.documentElement);
+  new MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      if (m.type === 'attributes') troca(m.target);
+      else m.addedNodes.forEach(varre);
+    });
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'srcset', 'data-fotos'] });
+})();

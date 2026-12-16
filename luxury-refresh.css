@@ -1589,7 +1589,7 @@ body.tbr-product .opcao.active[data-melhor]::after { color: #d7b46a; }
 /* ===== Celular: branco e cinza bem clarinho no lugar do areia/bege (16/12/2026). No computador nada muda. ===== */
 @media (max-width: 760px) { :root { --tbr-paper: #fff; --tbr-stone: #f5f5f4; --tbr-sand: #e8e8e6; --tbr-line: #e0e0de; } }
 @media (max-width: 760px) {
-  body.tbr-catalog .rental-hero-media:not(#tbr-z) { background-color:#eeeeec !important; }
+  body.tbr-catalog .rental-hero-media:not(#tbr-z) { background-color:#ffffff !important; }
   body.tbr-catalog .hero-feature-dot:not(#tbr-z) { background-color:#c4c4c2 !important; }
   body.tbr-product .galeria:not(#tbr-z) { background-color:#f5f5f4 !important; }
   body.tbr-product .slider:not(#tbr-z) { background-color:#f5f5f4 !important; }
@@ -1616,7 +1616,8 @@ body.tbr-product .opcao.active[data-melhor]::after { color: #d7b46a; }
   .tbr-sac-confirma>div:not(#tbr-z) { background-color:#ffffff !important; }
 }
 @media (max-width: 760px) {
-  body .site-header:not(#tbr-z), body.tbr-overlay.tbr-scrolled .site-header:not(#tbr-z), body.tbr-home.tbr-scrolled .site-header:not(#tbr-z) { background-color: rgba(255,255,255,.97) !important; }
+  body:not(.tbr-home):not(.tbr-overlay) .site-header:not(#tbr-z), body.tbr-overlay.tbr-scrolled .site-header:not(#tbr-z), body.tbr-home.tbr-scrolled .site-header:not(#tbr-z) { background-color: rgba(255,255,255,.97) !important; }
+  body.tbr-catalog .site-header:not(#tbr-z) { border-bottom: 0 !important; box-shadow: none !important; }
   body.tbr-catalog .barra-filtros:not(#tbr-z) { background-color: rgba(255,255,255,.96) !important; }
   body.tbr-catalog .card .tag:not(#tbr-z) { background-color: rgba(255,255,255,.92) !important; }
   body.tbr-product .seta:not(#tbr-z) { background-color: rgba(255,255,255,.9) !important; }
