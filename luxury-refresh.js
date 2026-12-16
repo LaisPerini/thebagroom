@@ -510,6 +510,15 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountCanonicalFooter, { once: true });
   else mountCanonicalFooter();
 
+  // "Como funciona a caução" fica dentro do item Caução (no HTML ele vem logo depois, porque um
+  // <details> não pode ficar dentro de <p>); assim aparece embaixo do valor da caução, e não solto na grade.
+  const juntarCaucao = () => document.querySelectorAll('.detalhes > details.caucao-saiba').forEach((d) => {
+    const item = d.previousElementSibling;
+    if (item && item.querySelector('.caucao-nota')) { d.style.margin = '10px 0 0'; item.appendChild(d); }
+  });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', juntarCaucao, { once: true });
+  else juntarCaucao();
+
   document.querySelectorAll('img:not([alt])').forEach((img) => img.setAttribute('alt', ''));
 })();
 
