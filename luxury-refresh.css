@@ -1565,3 +1565,23 @@ body.tbr-product .opcao[data-por-dia]::after { content: attr(data-por-dia); disp
 body.tbr-product .opcao.active[data-por-dia]::after { color: rgba(255,255,255,.72); }
 body.tbr-product .opcao[data-melhor]::after { color: #a8824b; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
 body.tbr-product .opcao.active[data-melhor]::after { color: #d7b46a; }
+
+/* ===== Ajustes de acabamento (16/12/2026) ===== */
+/* Página inicial: o preço dos cartões "Para alugar agora" alinhado com o nome da bolsa */
+.tbr-m-card .week-price { margin-left: 0 !important; }
+
+@media (max-width: 760px) {
+  /* Vitrine no celular: título mais compacto e destaque menor, para as bolsas aparecerem já na primeira tela */
+  body.tbr-catalog .rental-hero { padding-top: 0 !important; }
+  body.tbr-catalog .rental-hero-content { padding: 26px 22px 4px !important; }
+  body.tbr-catalog .rental-hero .catalog-eyebrow { margin-bottom: 10px !important; }
+  body.tbr-catalog .rental-hero h1.tbr-title { font-size: 36px !important; line-height: 1.02 !important; margin: 0 !important; max-width: none !important; }
+  body.tbr-catalog .rental-hero p,
+  body.tbr-catalog .rental-hero .hero-cta { display: none !important; }
+  body.tbr-catalog .rental-hero-media { padding: 0 0 16px !important; }
+  body.tbr-catalog .hero-feature-link img { width: 54% !important; margin: 0 auto !important; }
+  body.tbr-catalog .hero-feature-caption { padding: 4px 22px 0 !important; }
+  body.tbr-catalog .hero-feature-caption span { font-size: 19px !important; margin-top: 6px !important; }
+  body.tbr-catalog .hero-feature-dots { margin-top: 12px !important; }
+
+}

@@ -298,3 +298,13 @@ body.tbr-home .tbr-m-hero-link { animation-delay: 1.3s; }
   body.tbr-home .hero-video, .tbr-hw > span, body.tbr-home .tbr-m-hero-text p, body.tbr-home .tbr-m-hero-link, .tbr-scroll-cue, .tbr-scroll-cue::after, .tbr-m-card .tbr-alt, .tbr-m-card img:first-child { animation: none !important; scale: 1; transform: none; opacity: 1; }
   .tbr-m-card .tbr-alt { opacity: 0 !important; }
 }
+
+/* ===== Celular: menos espaço vazio entre as seções (16/12/2026) ===== */
+@media (max-width: 760px) {
+  html body.tbr-home .tbr-m-section { padding-top: 64px !important; }
+  html body.tbr-home .tbr-m-showroom,
+  html body.tbr-home .tbr-m-services { margin-top: 56px !important; }
+  html body.tbr-home .journal-carousel { padding-top: 64px !important; }
+  html body.tbr-home .newsletter-section { margin-top: 24px !important; padding-top: 40px !important; padding-bottom: 48px !important; }
+  html body.tbr-home .newsletter-inner { padding-top: 0 !important; padding-bottom: 0 !important; }
+}
