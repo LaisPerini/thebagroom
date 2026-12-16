@@ -653,3 +653,17 @@
     });
   }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'srcset', 'data-fotos'] });
 })();
+
+/* Celular: texto do topo da vitrine como na inspiração (16/12/2026). No computador nada muda. */
+(function () {
+  if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) return;
+  function aplicar() {
+    if (!document.body || !document.body.classList.contains('tbr-catalog')) return;
+    var sob = document.querySelector('.rental-hero .catalog-eyebrow');
+    var tit = document.querySelector('.rental-hero h1.tbr-title');
+    if (sob) sob.textContent = 'Curadoria exclusiva para locação';
+    if (tit && !tit.querySelector('em')) tit.innerHTML = 'Escolha sua<br>bolsa para <em>alugar</em>';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aplicar, { once: true });
+  else aplicar();
+})();

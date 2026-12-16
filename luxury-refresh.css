@@ -1659,3 +1659,22 @@ body.tbr-product .opcao.active[data-melhor]::after { color: #d7b46a; }
   body.tbr-catalog .grid .card .img-box img:not(#tbr-z),
   .tbr-rec-img img:not(#tbr-z) { mix-blend-mode: multiply !important; }
 }
+
+/* ===== Celular: título da vitrine centralizado, como na inspiração (16/12/2026). No computador nada muda. ===== */
+@media (max-width: 760px) {
+  body.tbr-catalog .rental-hero-content:not(#tbr-z) { text-align: center !important; padding: 30px 22px 4px !important; }
+  body.tbr-catalog .rental-hero .catalog-eyebrow:not(#tbr-z) {
+    position: relative; display: block !important;
+    margin: 0 0 20px !important; padding-bottom: 20px !important;
+    font: 500 9.5px/1.4 var(--tbr-sans) !important; letter-spacing: .22em !important; white-space: nowrap;
+    text-transform: uppercase !important; color: var(--tbr-ink) !important; text-align: center !important;
+  }
+  body.tbr-catalog .rental-hero .catalog-eyebrow:not(#tbr-z)::after {
+    content: ''; position: absolute; left: 50%; bottom: 0; width: 64px; height: 1px;
+    margin-left: -32px; background: var(--tbr-ink);
+  }
+  body.tbr-catalog .rental-hero h1.tbr-title:not(#tbr-z) {
+    display: block !important; width: 100% !important; max-width: none !important; text-align: center !important; margin: 0 auto !important; font-size: 38px !important; line-height: 1.06 !important;
+  }
+  body.tbr-catalog .rental-hero h1.tbr-title:not(#tbr-z) em { font-style: italic; font-family: var(--tbr-serif); }
+}
