@@ -204,6 +204,7 @@ html.tbr-sac-trava,html.tbr-sac-trava body{overflow:hidden}
 
   function remover() {
     const item = ler();
+    try { localStorage.setItem('tbr-sacola-removida', String(Date.now())); } catch (e) {}
     gravar(null);
     atualizarBotao();
     if (item) apagarNaConta();
@@ -265,6 +266,9 @@ html.tbr-sac-trava,html.tbr-sac-trava body{overflow:hidden}
     try { [remota] = await api('GET', `sacolas?select=bolsa_slug,dados,atualizado_em&cliente_auth_id=eq.${s.user.id}&limit=1`, null, s); } catch (e) { return; }
     const local = ler();
     if (local && (!remota || (local.salvoEm || 0) > Date.parse(remota.atualizado_em || 0))) { salvarNaConta(); return; }
+    // Se a cliente já tirou a bolsa da sacola depois desse registro, não traz de volta (e apaga de novo na conta).
+    let removida = 0; try { removida = +localStorage.getItem('tbr-sacola-removida') || 0; } catch (e) {}
+    if (!local && remota && removida && (Date.parse(remota.atualizado_em) || 0) <= removida) { apagarNaConta(); return; }
     if (!local && remota && remota.dados && slugOk(remota.dados.bolsaSlug)) {
       gravar(Object.assign({}, remota.dados, { salvoEm: Date.parse(remota.atualizado_em) || Date.now() }));
       atualizarBotao();

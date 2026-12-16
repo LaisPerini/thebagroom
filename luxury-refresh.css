@@ -1579,7 +1579,7 @@ body.tbr-product .opcao.active[data-melhor]::after { color: #d7b46a; }
   body.tbr-catalog .rental-hero p,
   body.tbr-catalog .rental-hero .hero-cta { display: none !important; }
   body.tbr-catalog .rental-hero-media { padding: 0 0 16px !important; }
-  body.tbr-catalog .hero-feature-link img { width: 54% !important; margin: 0 auto !important; }
+  body.tbr-catalog .hero-feature-link img { width: 70% !important; margin: 0 auto !important; }
   body.tbr-catalog .hero-feature-caption { padding: 4px 22px 0 !important; }
   body.tbr-catalog .hero-feature-caption span { font-size: 19px !important; margin-top: 6px !important; }
   body.tbr-catalog .hero-feature-dots { margin-top: 12px !important; }
