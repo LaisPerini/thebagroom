@@ -26,7 +26,10 @@ const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const secretKey = Deno.env.get("STONE_SECRET_KEY") ?? "";
 const diasValidade = Number(Deno.env.get("CAUCAO_DIAS_VALIDADE") ?? "30") || 30;
 const siteUrl = Deno.env.get("SITE_URL") ?? "https://www.thebagroom.com.br";
-const contratoAluguelVersao = "2026-07-02";
+const contratoAluguelVersao = "2026-12-16";
+// Páginas de checkout abertas antes da atualização ainda mandam a versão anterior; o aceite é
+// registrado sempre com a versão atual, que é a que o link do contrato mostra.
+const versoesAceitas = [contratoAluguelVersao, "2026-07-02"];
 const contratoAluguelUrl = `${siteUrl}/contrato-aluguel.html`;
 const termosUsoUrl = `${siteUrl}/termos-de-uso.html`;
 const textoAceiteContrato = "Li e concordo com o Contrato de Locação e Termos de Uso.";
@@ -61,7 +64,7 @@ serve(async (req) => {
     const { pedido_id, aceite_contrato, card_token_aluguel, card_token_caucao, parcelas: parcelasPedidas, valor_cobrado_esperado } = await req.json();
     if (!pedido_id) return json({ error: "pedido_id_required" }, 400);
     if (!aceite_contrato?.aceito) return json({ error: "contract_acceptance_required" }, 400);
-    if (aceite_contrato.versao !== contratoAluguelVersao) return json({ error: "contract_version_invalid" }, 400);
+    if (!versoesAceitas.includes(aceite_contrato.versao)) return json({ error: "contract_version_invalid" }, 400);
 
     const { data: pedido } = await supabase.from("aluguel_pedidos")
       .select("id,numero,cliente_auth_id,status,valor_total,valor_caucao_total,endereco_entrega_id,aluguel_itens(bolsas(nome))")
