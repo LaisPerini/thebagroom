@@ -1678,3 +1678,7 @@ body.tbr-product .opcao.active[data-melhor]::after { color: #d7b46a; }
   }
   body.tbr-catalog .rental-hero h1.tbr-title:not(#tbr-z) em { font-style: italic; font-family: var(--tbr-serif); }
 }
+
+/* Vitrine (computador e celular): fotos com fundo branco, como a Michael Kors, pegam o mesmo fundo da caixa (16/12/2026) */
+body.tbr-catalog .grid .card .img-box .tbr-trilho { background-color: inherit; }
+body.tbr-catalog .grid .card .img-box img:not([src*="/img/vitrine/"]) { mix-blend-mode: multiply; }
