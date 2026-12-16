@@ -292,3 +292,7 @@ body.tbr-editorial .internal-title{
 @media (max-width: 760px) {
   .menu-mobile:not(#tbr-z) { background-color:#ffffff !important; }
 }
+@media (max-width: 760px) {
+  header:not(#tbr-z) { background-color: rgba(255,255,255,.97) !important; }
+  .internal-title:not(#tbr-z)::before, .hero-seal:not(#tbr-z) { background-color: rgba(255,255,255,.94) !important; }
+}

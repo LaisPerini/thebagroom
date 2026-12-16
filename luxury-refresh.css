@@ -1615,3 +1615,11 @@ body.tbr-product .opcao.active[data-melhor]::after { color: #d7b46a; }
   .tbr-sac-acoes:not(#tbr-z) { border-top-color:#e6e6e4 !important; }
   .tbr-sac-confirma>div:not(#tbr-z) { background-color:#ffffff !important; }
 }
+@media (max-width: 760px) {
+  body .site-header:not(#tbr-z), body.tbr-overlay.tbr-scrolled .site-header:not(#tbr-z), body.tbr-home.tbr-scrolled .site-header:not(#tbr-z) { background-color: rgba(255,255,255,.97) !important; }
+  body.tbr-catalog .barra-filtros:not(#tbr-z) { background-color: rgba(255,255,255,.96) !important; }
+  body.tbr-catalog .card .tag:not(#tbr-z) { background-color: rgba(255,255,255,.92) !important; }
+  body.tbr-product .seta:not(#tbr-z) { background-color: rgba(255,255,255,.9) !important; }
+  body.tbr-product .tbr-gallery-count:not(#tbr-z) { background-color: rgba(255,255,255,.88) !important; }
+  body.tbr-product .tbr-mobile-rent:not(#tbr-z) { background-color: rgba(255,255,255,.96) !important; }
+}
