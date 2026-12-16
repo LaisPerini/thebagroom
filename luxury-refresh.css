@@ -1188,7 +1188,7 @@ body.tbr-catalog .hero-feature-dot::before { content: ''; position: absolute; in
 .footer-luxo .footer-item { display: block !important; text-align: left !important; }
 .footer-luxo .footer-item > .tbr-footer-label,
 .footer-luxo .footer-content { text-align: left !important; margin-left: 0 !important; padding-left: 0 !important; width: auto !important; float: none !important; }
-.footer-luxo .tbr-footer-social { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; }
+.footer-luxo .tbr-footer-social { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 10px; width: 100%; flex: 0 0 100%; }
 
 /* Página da bolsa: vídeo no canto da galeria */
 body.tbr-product .galeria .video-bubble.tbr-video-chip {
