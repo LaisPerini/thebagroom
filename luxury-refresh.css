@@ -1556,3 +1556,9 @@ body .tbr-drawer .tbr-drawer-secondary {
 body .tbr-drawer .tbr-drawer-secondary a { font-weight: 600 !important; }
 body .tbr-drawer .tbr-drawer-secondary a + a { border-left: 1px solid rgba(17, 16, 15, .08) !important; }
 body .tbr-drawer .tbr-drawer-secondary a:active { background: #e8e6e2 !important; }
+
+/* Valor por dia nos botões de período (atributos definidos pelo luxury-refresh.js) */
+body.tbr-product .opcao[data-por-dia]::after { content: attr(data-por-dia); display: block; margin-top: 5px; font-size: 10.5px; letter-spacing: .02em; color: var(--tbr-muted, #8a8279); font-weight: 400; text-transform: none; }
+body.tbr-product .opcao.active[data-por-dia]::after { color: rgba(255,255,255,.72); }
+body.tbr-product .opcao[data-melhor]::before { content: attr(data-melhor); order: 3; display: block; margin-top: 5px; font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; color: #a8824b; font-weight: 600; }
+body.tbr-product .opcao.active[data-melhor]::before { color: #d7b46a; }

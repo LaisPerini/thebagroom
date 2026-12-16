@@ -519,6 +519,30 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', juntarCaucao, { once: true });
   else juntarCaucao();
 
+  // Valor por dia embaixo de cada período ("R$ 327 por dia") e selo no de menor valor por dia.
+  // Vai em atributos mostrados por CSS (::after/::before), para não mudar o texto do botão que
+  // outras partes do site leem (barra fixa do celular, sacola, checkout).
+  const porDia = () => document.querySelectorAll('.opcoes').forEach((box) => {
+    const itens = [...box.querySelectorAll('.opcao')].map((el) => {
+      const m = (el.textContent || '').replace(/\s+/g, ' ').match(/(\d+)\s*dias?\s*•\s*R\$\s*([\d.]+(?:,\d+)?)/);
+      if (!m || el.style.display === 'none') { el.removeAttribute('data-por-dia'); el.removeAttribute('data-melhor'); return null; }
+      const dias = Number(m[1]), valor = Number(m[2].replace(/\./g, '').replace(',', '.'));
+      return dias > 0 && valor > 0 ? { el, dia: Math.round(valor / dias) } : null;
+    }).filter(Boolean);
+    const menor = itens.length > 1 ? Math.min(...itens.map((i) => i.dia)) : null;
+    itens.forEach(({ el, dia }) => {
+      const txt = 'R$ ' + dia.toLocaleString('pt-BR') + ' por dia';
+      if (el.getAttribute('data-por-dia') !== txt) el.setAttribute('data-por-dia', txt);
+      if (menor !== null && dia === menor) el.setAttribute('data-melhor', 'Melhor valor por dia'); else el.removeAttribute('data-melhor');
+    });
+  });
+  const iniciarPorDia = () => {
+    porDia();
+    document.querySelectorAll('.opcoes').forEach((box) => new MutationObserver(porDia).observe(box, { childList: true, subtree: true, characterData: true }));
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciarPorDia, { once: true });
+  else iniciarPorDia();
+
   document.querySelectorAll('img:not([alt])').forEach((img) => img.setAttribute('alt', ''));
 })();
 
