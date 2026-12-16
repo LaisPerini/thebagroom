@@ -2,9 +2,9 @@
   --tbr-ink: #171613;
   --tbr-muted: #57534d;
   --tbr-line: #dedbd4;
-  --tbr-paper: #fffefa;
-  --tbr-stone: #f3f1ec;
-  --tbr-sand: #e8e1d7;
+  --tbr-paper: #fff;
+  --tbr-stone: #f5f5f4;
+  --tbr-sand: #e8e8e6;
   --tbr-serif: 'DM Serif Display', Georgia, serif;
   --tbr-sans: 'Inter', Arial, sans-serif;
   --tbr-page: min(1440px, calc(100vw - 80px));
@@ -470,7 +470,7 @@ body.tbr-catalog .catalog-eyebrow { margin-bottom: 24px; color: var(--tbr-muted)
 body.tbr-catalog .rental-hero h2, body.tbr-catalog .rental-hero h1.tbr-title { max-width: 520px; margin: 0 0 25px !important; font-size: clamp(52px, 6vw, 84px) !important; line-height: .98 !important; }
 body.tbr-catalog .rental-hero p { max-width: 470px; color: var(--tbr-muted); font-size: 15px; }
 body.tbr-catalog .hero-cta { display: inline-flex !important; margin-top: 25px !important; padding: 13px 20px !important; background: var(--tbr-ink) !important; color: white !important; text-decoration: none; }
-body.tbr-catalog .rental-hero-media { height: 620px !important; background: #e7e3dc !important; }
+body.tbr-catalog .rental-hero-media { height: 620px !important; background: #eeeeec !important; }
 body.tbr-catalog .hero-feature-link img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
 body.tbr-catalog .hero-feature-dots {
   min-height: 12px;
@@ -560,10 +560,10 @@ body.tbr-product .produto {
   align-items: start !important;
 }
 /* Mesmo fundo das fotos da vitrine (#f6f4f0); as fotos brancas se misturam a ele */
-body.tbr-product .galeria { width: 100% !important; max-width: none !important; min-width: 0; background: #f6f4f0 !important; }
+body.tbr-product .galeria { width: 100% !important; max-width: none !important; min-width: 0; background: #f5f5f4 !important; }
 body.tbr-product .tbr-product-media { grid-column: 1; min-width: 0; }
 body.tbr-product .produto > .info { grid-column: 2; }
-body.tbr-product .slider { width: 100% !important; max-width: none !important; background: #f6f4f0 !important; }
+body.tbr-product .slider { width: 100% !important; max-width: none !important; background: #f5f5f4 !important; }
 body.tbr-product .slider img { mix-blend-mode: multiply; }
 /* A foto inteira cabe na tela do computador, com a navegação entre bolsas logo abaixo */
 body.tbr-product .slider img { width: 100% !important; height: max(420px, min(72vw, 790px, calc(100vh - 250px))) !important; object-fit: contain !important; }
@@ -727,7 +727,7 @@ body.tbr-utility .internal-title:has(h2, h1.tbr-title) { padding: 90px 40px 55px
 body.tbr-editorial .internal-title.tbr-internal-hero:not(:has(h2, h1.tbr-title, .hero-seal)) { height: clamp(320px, 58vh, 560px) !important; min-height: 0 !important; background-color: var(--tbr-stone); }
 body.tbr-editorial .internal-title.tbr-internal-hero:not(:has(h2, h1.tbr-title, .hero-seal))::after { background: rgba(0, 0, 0, .1); }
 /* Foto de produto em fundo branco: bolsa inteira, sem corte */
-body .internal-title.tbr-cover-produto { background-color: #fefefe !important; background-size: contain !important; background-repeat: no-repeat !important; background-position: center !important; }
+body .internal-title.tbr-cover-produto { background-color: #fff !important; background-size: contain !important; background-repeat: no-repeat !important; background-position: center !important; }
 body .internal-title.tbr-cover-produto::after { display: none; }
 body.tbr-editorial .internal-title h2,
 body.tbr-utility .internal-title h2, body.tbr-editorial .internal-title h1.tbr-title, body.tbr-utility .internal-title h1.tbr-title { max-width: 1000px; margin: auto !important; font-size: clamp(48px, 6vw, 84px) !important; }
@@ -1357,7 +1357,7 @@ body.tbr-product .tbr-caution button { min-width: 24px !important; min-height: 2
    Cortina que desce, busca, links com fio e seta, maisons e atalhos.
    =================================================================== */
 body .menu-mobile.tbr-drawer {
-  background: #fffefa !important;
+  background: #fff !important;
   opacity: 1 !important;
   clip-path: inset(0 0 100% 0);
   transition: clip-path .6s cubic-bezier(.7, 0, .2, 1), visibility 0s linear .6s !important;
