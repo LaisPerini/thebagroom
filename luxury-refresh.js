@@ -720,7 +720,7 @@
 
   /* ===== Página da bolsa: chega do catálogo com a data escolhida (?data=AAAA-MM-DD&dias=N) ===== */
   const dataDoCatalogo = () => {
-    if (!body.classList.contains('tbr-product')) return;
+    if (!document.body.classList.contains('tbr-product')) return;
     const q = new URLSearchParams(location.search);
     const iso = q.get('data'), dias = q.get('dias');
     if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
