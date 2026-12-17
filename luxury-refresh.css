@@ -1682,3 +1682,13 @@ body.tbr-product .opcao.active[data-melhor]::after { color: #d7b46a; }
 /* Vitrine (computador e celular): fotos com fundo branco, como a Michael Kors, pegam o mesmo fundo da caixa (16/12/2026) */
 body.tbr-catalog .grid .card .img-box .tbr-trilho { background-color: inherit; }
 body.tbr-catalog .grid .card .img-box img:not([src*="/img/vitrine/"]) { mix-blend-mode: multiply; }
+
+/* iPhone em economia de bateria: esconde o botão de play que o sistema desenha sobre vídeos que não iniciam sozinhos (fica a imagem de capa) */
+.hero-video::-webkit-media-controls-start-playback-button,
+.video-bubble video::-webkit-media-controls-start-playback-button,
+video[autoplay]::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none;opacity:0!important}
+.hero-video::-webkit-media-controls,
+.video-bubble video::-webkit-media-controls,
+video[autoplay]:not([controls])::-webkit-media-controls{display:none!important}
+.hero-video::-webkit-media-controls-panel,
+.video-bubble video::-webkit-media-controls-panel{display:none!important}
