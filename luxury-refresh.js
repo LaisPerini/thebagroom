@@ -717,4 +717,29 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', videosAuto, { once: true });
   else videosAuto();
+
+  /* ===== Página da bolsa: chega do catálogo com a data escolhida (?data=AAAA-MM-DD&dias=N) ===== */
+  const dataDoCatalogo = () => {
+    if (!body.classList.contains('tbr-product')) return;
+    const q = new URLSearchParams(location.search);
+    const iso = q.get('data'), dias = q.get('dias');
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return;
+    let tentativas = 0;
+    const aplicarData = () => {
+      const campo = document.getElementById('dataInicio');
+      const fp = campo && campo._flatpickr;
+      if (!fp) { if (++tentativas < 40) setTimeout(aplicarData, 250); return; }
+      if (dias) {
+        const radio = document.querySelector('input[name="dias"][value="' + Number(dias) + '"]');
+        const opcao = radio && radio.closest('.opcao');
+        if (opcao) opcao.click(); else if (radio) radio.checked = true;
+      }
+      const [a, m, d] = iso.split('-').map(Number);
+      const data = new Date(a, m - 1, d);
+      if (typeof fp.isEnabled !== 'function' || fp.isEnabled(data)) fp.setDate(data, true);
+    };
+    aplicarData();
+  };
+  if (document.readyState === 'complete') dataDoCatalogo();
+  else addEventListener('load', dataDoCatalogo, { once: true });
 })();

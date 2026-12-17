@@ -1261,7 +1261,7 @@ body {
   }
 }
 </style>
-  <link rel="stylesheet" href="/luxury-refresh.css?v=20261217-3">
+  <link rel="stylesheet" href="/luxury-refresh.css?v=20261217-5">
   <style>:where(h1.tbr-title){font-size:1.5em;margin-block:.83em;font-weight:bold;}
 
     /* Hierarquia dos cards: a marca é o título principal. */
@@ -1445,6 +1445,8 @@ body {
 
   <button onclick="abrirFiltro()">☰ Filtrar</button>
 
+  <button type="button" id="tbrDataBtn" class="tbr-data-btn" aria-expanded="false" aria-controls="tbrDataPainel"><span class="tbr-data-ico" aria-hidden="true"></span>Data</button>
+
   <select onchange="ordenarProdutos(this.value)">
     <option value="">Ordenar</option>
     <option value="menor">Menor preço</option>
@@ -1452,7 +1454,31 @@ body {
     <option value="marca">Marca (A–Z)</option>
   </select>
 
+  <div class="tbr-data-painel" id="tbrDataPainel" hidden>
+    <p class="tbr-data-eyebrow">Para quando?</p>
+    <h3 class="tbr-data-titulo">Veja as bolsas livres na sua data</h3>
+    <label class="tbr-data-campo">Receber a bolsa em
+      <input type="date" id="tbrDataInicio">
+    </label>
+    <label class="tbr-data-campo">Por quantos dias
+      <select id="tbrDataDias">
+        <option value="4">4 dias</option>
+        <option value="7">7 dias</option>
+        <option value="10">10 dias</option>
+        <option value="15">15 dias</option>
+        <option value="20">20 dias</option>
+        <option value="30">30 dias</option>
+      </select>
+    </label>
+    <p class="tbr-data-aviso" id="tbrDataAviso" aria-live="polite"></p>
+    <div class="tbr-data-acoes">
+      <button type="button" id="tbrDataLimpar" class="tbr-data-limpar">Limpar</button>
+      <button type="button" id="tbrDataAplicar" class="tbr-data-aplicar">Ver bolsas livres</button>
+    </div>
+  </div>
+
 </div>
+<div class="tbr-data-resumo" id="tbrDataResumo" hidden><span></span> <button type="button" id="tbrDataResumoLimpar">Limpar data</button></div>
 <!-- GRID -->
 <div class="grid">
 
@@ -2373,8 +2399,9 @@ const visiveis = cards.filter(card => !card.classList.contains('oculto'));
 window.addEventListener('load', prepararCatalogo);
 </script>
 
-  <script src="/luxury-refresh.js?v=20261217-2"></script>
+  <script src="/luxury-refresh.js?v=20261217-3"></script>
   <script src="/bag-fields.js?v=20261111-1"></script>
   <script src="/vitrine.js?v=20261129-1"></script>
+  <script src="/disponibilidade.js?v=20261217-1"></script>
 </body>
 </html>
