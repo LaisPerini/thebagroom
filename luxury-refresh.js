@@ -677,18 +677,32 @@
     document.querySelectorAll('video[autoplay]:not([controls])').forEach((v) => {
       if (v.dataset.tbrAuto) return;
       v.dataset.tbrAuto = '1';
-      const caixa = v.parentElement;
+      let capa = null;
       const bloquear = () => {
-        if (!v.paused || v.ended) return;
-        if (v.poster && caixa && !caixa.dataset.tbrCapa) {
-          caixa.dataset.tbrCapa = '1';
-          caixa.style.backgroundImage = 'url("' + v.poster + '")';
-          caixa.style.backgroundSize = 'cover';
-          caixa.style.backgroundPosition = 'center';
+        if (!v.paused || v.ended || !v.poster) return;
+        if (!capa) {
+          const cs = getComputedStyle(v);
+          capa = document.createElement('img');
+          capa.className = 'tbr-vid-capa';
+          capa.alt = '';
+          capa.setAttribute('aria-hidden', 'true');
+          if (cs.position === 'static') {
+            // vídeo ocupa a caixa (ex.: bolinha do vídeo, faixa do "Como alugar"): a capa cobre a mesma caixa
+            capa.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;';
+          } else {
+            ['position', 'top', 'left', 'right', 'bottom', 'width', 'height', 'transform', 'objectFit', 'objectPosition', 'borderRadius', 'zIndex']
+              .forEach((k) => { capa.style[k] = cs[k]; });
+            capa.style.display = 'block';
+            if (capa.style.objectFit === 'fill' || !capa.style.objectFit) capa.style.objectFit = 'cover';
+          }
+          capa.style.pointerEvents = 'none';
+          capa.src = v.poster;
+          v.insertAdjacentElement('afterend', capa);
         }
+        capa.hidden = false;
         v.classList.add('tbr-vid-off');
       };
-      const liberar = () => v.classList.remove('tbr-vid-off');
+      const liberar = () => { v.classList.remove('tbr-vid-off'); if (capa) capa.hidden = true; };
       v.addEventListener('playing', liberar);
       const tentar = () => {
         let p;

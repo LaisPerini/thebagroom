@@ -1693,3 +1693,4 @@ video[autoplay]:not([controls])::-webkit-media-controls{display:none!important}
 .hero-video::-webkit-media-controls-panel,
 .video-bubble video::-webkit-media-controls-panel{display:none!important}
 video.tbr-vid-off{opacity:0!important}
+img.tbr-vid-capa[hidden]{display:none!important}
