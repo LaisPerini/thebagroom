@@ -5,7 +5,9 @@
   const body = document.body;
   if (!body) return;
 
-  if (/\/(index\.html)?$/.test(path)) body.classList.add('tbr-home');
+  const jaTemClasse = /\btbr-(home|catalog|product|utility|editorial)\b/.test(body.className);
+  if (jaTemClasse) { /* classe já vem no HTML (evita o layout pular ao carregar) */ }
+  else if (/\/(index\.html)?$/.test(path)) body.classList.add('tbr-home');
   else if (/\/aluguel\.html$/.test(path)) body.classList.add('tbr-catalog');
   else if (/\/aluguel\/.+\.html$/.test(path)) body.classList.add('tbr-product');
   else if (/cadastro|checkout|login|minha-conta|pedido-aluguel|avaliar|contrato/.test(path)) body.classList.add('tbr-utility');
