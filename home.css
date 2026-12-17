@@ -341,3 +341,4 @@ body.tbr-home .tbr-faq-home-more { display: inline-block; margin-top: 30px; padd
   body.tbr-home .tbr-faq-item summary { font-size: 17px; }
   body.tbr-home .tbr-faq-item p { font-size: 14px; }
 }
+.tbr-hw-ok .tbr-hw { overflow: visible; }

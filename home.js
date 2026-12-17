@@ -62,6 +62,8 @@
     h.setAttribute('aria-label', h.textContent.trim());
     const palavras = h.textContent.trim().split(/\s+/);
     h.innerHTML = palavras.map((p, i) => `<span class="tbr-hw" aria-hidden="true"><span style="--i:${i}">${p}</span></span>`).join(' ');
+    // Depois que as palavras sobem, tira o recorte (senão a sombra do texto vira um retângulo atrás de cada palavra)
+    setTimeout(() => h.classList.add('tbr-hw-ok'), 350 + palavras.length * 90 + 1200);
   }
 
   // Ao rolar: o texto da abertura sobe e some, o vídeo desce mais devagar (profundidade)

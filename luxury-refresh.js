@@ -668,4 +668,39 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', aplicar, { once: true });
   else aplicar();
+
+  /* ===== Vídeos automáticos bloqueados (iPhone em economia de bateria) =====
+     O iPhone desenha um botão de play por cima e não deixa esconder por CSS.
+     Se o vídeo não começar sozinho, escondemos o vídeo e mostramos a imagem de capa
+     no fundo; assim que a pessoa toca/rola e o vídeo começa, ele volta a aparecer. */
+  const videosAuto = () => {
+    document.querySelectorAll('video[autoplay]:not([controls])').forEach((v) => {
+      if (v.dataset.tbrAuto) return;
+      v.dataset.tbrAuto = '1';
+      const caixa = v.parentElement;
+      const bloquear = () => {
+        if (!v.paused || v.ended) return;
+        if (v.poster && caixa && !caixa.dataset.tbrCapa) {
+          caixa.dataset.tbrCapa = '1';
+          caixa.style.backgroundImage = 'url("' + v.poster + '")';
+          caixa.style.backgroundSize = 'cover';
+          caixa.style.backgroundPosition = 'center';
+        }
+        v.classList.add('tbr-vid-off');
+      };
+      const liberar = () => v.classList.remove('tbr-vid-off');
+      v.addEventListener('playing', liberar);
+      const tentar = () => {
+        let p;
+        try { p = v.play(); } catch (e) { bloquear(); return; }
+        if (p && p.catch) p.catch(bloquear);
+      };
+      tentar();
+      setTimeout(bloquear, 1800);
+      const gesto = () => { if (v.paused) tentar(); };
+      ['touchend', 'click', 'scroll'].forEach((ev) => addEventListener(ev, gesto, { passive: true }));
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', videosAuto, { once: true });
+  else videosAuto();
 })();
