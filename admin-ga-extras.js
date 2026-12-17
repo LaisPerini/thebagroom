@@ -47,7 +47,7 @@
     return sec;
   }
 
-  // Quais bolsas foram vistas: visualizações das páginas /aluguel/<bolsa> nos últimos 30 dias.
+  // Quais bolsas foram vistas: visualizações das páginas /aluguel/<bolsa> no período escolhido.
   function bolsasVistas(paginas) {
     const lista = typeof bolsas !== 'undefined' && Array.isArray(bolsas) ? bolsas : [];
     const porSlug = new Map(lista.map(b => [b.slug, b]));
@@ -80,7 +80,7 @@
       trilho.append(el('div', `height:4px;background:var(--adm-gold,#a8824b);width:${l.valor / max * 100}%`));
       item.append(cab, trilho); box.append(item);
     }
-    box.append(el('p', 'margin:8px 0 0;font-size:11px;color:#8b9099', 'Visualizações da página de cada bolsa nos últimos 30 dias (uma pessoa pode ver mais de uma vez).'));
+    box.append(el('p', 'margin:8px 0 0;font-size:11px;color:#8b9099', 'Visualizações da página de cada bolsa no período escolhido (uma pessoa pode ver mais de uma vez).'));
     det.append(box);
     return det;
   }
@@ -90,7 +90,7 @@
     if (!mapa.has('purchase') && mapa.has('rental_confirmed')) mapa.set('purchase', mapa.get('rental_confirmed'));
     const sec = el('section', 'margin-top:28px');
     sec.append(el('h3', '', 'Funil de aluguel'));
-    const nota = el('p', '', 'Últimos 30 dias · quantas vezes cada etapa aconteceu. A seta mostra quantos seguiram para a etapa seguinte.');
+    const nota = el('p', '', (typeof gaPeriodoTexto==='function'?gaPeriodoTexto(typeof ga4Data!=='undefined'?ga4Data:null):'Últimos 30 dias')+' · quantas vezes cada etapa aconteceu. A seta mostra quantos seguiram para a etapa seguinte.');
     nota.className = 'message'; sec.append(nota);
     const topo = Math.max(1, mapa.get('view_item') || 0);
     FUNIL.forEach(([ev, nome], i) => {
@@ -121,11 +121,11 @@
     root.querySelector('.tbr-ga-extras')?.remove();
     const box = el('div'); box.className = 'tbr-ga-extras';
     box.append(funil(d.funnelEvents, d.topPages));
-    box.append(lista('De onde vêm as visitas', 'Últimos 30 dias · sessões por canal.',
+    box.append(lista('De onde vêm as visitas', (typeof gaPeriodoTexto==='function'?gaPeriodoTexto(typeof ga4Data!=='undefined'?ga4Data:null):'Últimos 30 dias')+' · sessões por canal.',
       (d.sources || []).map(r => ({ nome: CANAIS[r.sessionDefaultChannelGroup] || r.sessionDefaultChannelGroup || 'Não identificado', valor: num(r.sessions) })).sort((a, b) => b.valor - a.valor)));
-    box.append(lista('Celular ou computador', 'Últimos 30 dias · pessoas por tipo de aparelho.',
+    box.append(lista('Celular ou computador', (typeof gaPeriodoTexto==='function'?gaPeriodoTexto(typeof ga4Data!=='undefined'?ga4Data:null):'Últimos 30 dias')+' · pessoas por tipo de aparelho.',
       (d.devices || []).map(r => ({ nome: APARELHOS[String(r.deviceCategory).toLowerCase()] || r.deviceCategory, valor: num(r.activeUsers) })).sort((a, b) => b.valor - a.valor)));
-    box.append(lista('Cidades', 'Últimos 30 dias · as 10 cidades com mais pessoas.',
+    box.append(lista('Cidades', (typeof gaPeriodoTexto==='function'?gaPeriodoTexto(typeof ga4Data!=='undefined'?ga4Data:null):'Últimos 30 dias')+' · as 10 cidades com mais pessoas.',
       (d.cities || []).map(r => ({ nome: r.city === '(not set)' ? 'Não identificada' : r.city, valor: num(r.activeUsers) })), 5));
     const grid = root.querySelector('.ga-grid');
     grid.after(box);

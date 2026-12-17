@@ -834,6 +834,7 @@ background:#9b2c2c;
   .portfolio-excel th:first-child{z-index:2;background:#1b1b1b!important;}
   .portfolio-excel td:nth-child(n+2){text-align:right!important;}
 }
+.ga-head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ga-head-actions select{min-height:34px}
 </style>
 <link rel="stylesheet" href="/admin-theme.css?v=20261215-1">
 <link rel="stylesheet" href="/admin-dark.css?v=20261215-3">
@@ -945,7 +946,7 @@ Painel interno para acompanhar reservas, alterar status, incluir rastreios e con
 
 <div class="dashboard-grid">
 <article class="card dashboard-card">
-<div class="dashboard-card-head"><div><p class="eyebrow">Aquisição</p><h2>Google Analytics 4</h2></div><button class="btn secondary small" onclick="carregarGA4()">Atualizar GA4</button></div>
+<div class="dashboard-card-head"><div><p class="eyebrow">Aquisição</p><h2>Google Analytics 4</h2></div><div class="ga-head-actions"><select id="gaPeriodo" onchange="carregarGA4()" aria-label="Período do Google Analytics"><option value="today">Hoje</option><option value="3">Últimos 3 dias</option><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="month">Mês atual</option></select><button class="btn secondary small" onclick="carregarGA4()">Atualizar GA4</button></div></div>
 <div id="gaContent"><div class="service-state">Conectando à propriedade GA4 538615957 por meio da integração segura do servidor.</div></div>
 </article>
 <article class="card dashboard-card">
@@ -2423,9 +2424,10 @@ document.getElementById("customerMetrics").innerHTML=`<div class="ga-metric"><sp
 const top=ids.sort((a,b)=>contagem[b]-contagem[a]).slice(0,4);document.getElementById("topCustomers").innerHTML=top.map(id=>`<div class="bag-rank"><div class="bag-thumb" style="display:grid;place-items:center;font-weight:700">${safeText((clientes[id]?.nome_completo||'?').charAt(0))}</div><div><strong>${safeText(clientes[id]?.nome_completo||clientes[id]?.email||"Cliente")}</strong><small>${contagem[id]} aluguel(is)</small></div></div>`).join("");
 }
 
+function gaPeriodoTexto(d){return (d&&d.periodLabel)||({today:"Hoje","3":"Últimos 3 dias","7":"Últimos 7 dias","30":"Últimos 30 dias",month:"Mês atual"})[document.getElementById("gaPeriodo")?.value||"30"]||"Últimos 30 dias";}
 async function carregarGA4(){
 const alvo=document.getElementById("gaContent");if(!alvo)return;alvo.innerHTML='<div class="service-state">Atualizando dados do Google Analytics…</div>';
-try{const {data,error}=await supabaseClient.functions.invoke("ga4-dashboard",{body:{propertyId:GA4_PROPERTY_ID}});if(error)throw error;ga4Data=data;alvo.innerHTML=`<div class="ga-grid"><div class="ga-metric"><span>Usuários hoje</span><strong>${Number(data.today?.activeUsers||0).toLocaleString("pt-BR")}</strong></div><div class="ga-metric"><span>Usuários no mês</span><strong>${Number(data.month?.activeUsers||0).toLocaleString("pt-BR")}</strong></div><div class="ga-metric"><span>Sessões</span><strong>${Number(data.month?.sessions||0).toLocaleString("pt-BR")}</strong></div><div class="ga-metric"><span>Visualizações</span><strong>${Number(data.month?.screenPageViews||0).toLocaleString("pt-BR")}</strong></div></div><div class="service-state">${(data.topPages||[]).slice(0,4).map(p=>`${safeText(p.pageTitle||p.pagePath)} — <strong>${Number(p.screenPageViews||0).toLocaleString("pt-BR")}</strong>`).join("<br>")||"Nenhuma página registrada no período."}</div>`;renderDashboard();}catch(error){console.warn("GA4 indisponível:",error);alvo.innerHTML='<div class="service-state"><strong>GA4 ainda não conectado.</strong><br>Os dados operacionais continuam disponíveis. Implante a função <code>ga4-dashboard</code> e configure as credenciais da conta de serviço.</div>';}
+try{const gaPeriodo=document.getElementById("gaPeriodo")?.value||"30";const {data,error}=await supabaseClient.functions.invoke("ga4-dashboard",{body:{propertyId:GA4_PROPERTY_ID,period:gaPeriodo}});if(error)throw error;ga4Data=data;alvo.innerHTML=`<div class="ga-grid"><div class="ga-metric"><span>Usuários hoje</span><strong>${Number(data.today?.activeUsers||0).toLocaleString("pt-BR")}</strong></div><div class="ga-metric"><span>Usuários · ${safeText(gaPeriodoTexto(data).toLowerCase())}</span><strong>${Number((data.periodTotals||data.month)?.activeUsers||0).toLocaleString("pt-BR")}</strong></div><div class="ga-metric"><span>Sessões · ${safeText(gaPeriodoTexto(data).toLowerCase())}</span><strong>${Number((data.periodTotals||data.month)?.sessions||0).toLocaleString("pt-BR")}</strong></div><div class="ga-metric"><span>Visualizações · ${safeText(gaPeriodoTexto(data).toLowerCase())}</span><strong>${Number((data.periodTotals||data.month)?.screenPageViews||0).toLocaleString("pt-BR")}</strong></div></div><div class="service-state">${(data.topPages||[]).slice(0,4).map(p=>`${safeText(p.pageTitle||p.pagePath)} — <strong>${Number(p.screenPageViews||0).toLocaleString("pt-BR")}</strong>`).join("<br>")||"Nenhuma página registrada no período."}</div>`;renderDashboard();}catch(error){console.warn("GA4 indisponível:",error);alvo.innerHTML='<div class="service-state"><strong>GA4 ainda não conectado.</strong><br>Os dados operacionais continuam disponíveis. Implante a função <code>ga4-dashboard</code> e configure as credenciais da conta de serviço.</div>';}
 }
 
 async function carregarTudo(){
@@ -2592,8 +2594,8 @@ verificarAcesso();
 <script src="/admin-lucro.js?v=20261215-1"></script>
 <script src="/admin-avaliacoes.js?v=20261110-1"></script>
 <script src="/admin-consultas-frete.js?v=20261215-1"></script>
-<script src="/admin-ga-pages.js?v=20261216-1"></script>
-<script src="/admin-ga-extras.js?v=20261216-3"></script>
+<script src="/admin-ga-pages.js?v=20261217-1"></script>
+<script src="/admin-ga-extras.js?v=20261217-1"></script>
 <script src="/admin-coupons.js?v=20261110-1"></script>
 <script src="/admin-delete.js?v=20261002-24"></script>
 <script>

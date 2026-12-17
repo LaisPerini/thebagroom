@@ -11,7 +11,7 @@
     root.querySelector(':scope > .service-state')?.remove();
     const section=document.createElement('section');section.style.marginTop='24px';
     const title=document.createElement('h3');title.textContent='Visualizações por página';
-    const note=document.createElement('p');note.className='message';note.textContent='Últimos 30 dias · visualizações, não usuários únicos.';
+    const note=document.createElement('p');note.className='message';note.textContent=(typeof gaPeriodoTexto==='function'?gaPeriodoTexto(typeof ga4Data!=='undefined'?ga4Data:null):'Últimos 30 dias')+' · visualizações, não usuários únicos.';
     const search=document.createElement('input');search.type='search';search.placeholder='Buscar página';search.setAttribute('aria-label','Buscar página no Google Analytics');search.style.cssText='width:100%;margin:10px 0 16px;';
     const list=document.createElement('div'),pagination=document.createElement('div');pagination.className='ga-paginacao';pagination.style.cssText='margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;';
     const previous=document.createElement('button'),next=document.createElement('button'),label=document.createElement('span');
@@ -39,7 +39,7 @@
       });
       if(!filtered.length){const empty=document.createElement('p');empty.textContent='Nenhuma página encontrada.';list.appendChild(empty);}
       label.textContent=filtered.length?((page*20+1)+'–'+Math.min((page+1)*20,filtered.length)+' de '+filtered.length+' páginas'):'0 páginas';previous.disabled=page===0;next.disabled=(page+1)*20>=filtered.length;
-      if(Number(ga4Data.pagesTotal)>all.length)note.textContent='Últimos 30 dias · exibindo '+all.length+' de '+ga4Data.pagesTotal+' páginas retornadas pelo GA4.';
+      if(Number(ga4Data.pagesTotal)>all.length)note.textContent=(typeof gaPeriodoTexto==='function'?gaPeriodoTexto(typeof ga4Data!=='undefined'?ga4Data:null):'Últimos 30 dias')+' · exibindo '+all.length+' de '+ga4Data.pagesTotal+' páginas retornadas pelo GA4.';
     }
     search.addEventListener('input',()=>{page=0;draw();});previous.addEventListener('click',()=>{page--;draw();});next.addEventListener('click',()=>{page++;draw();});draw();
   }
