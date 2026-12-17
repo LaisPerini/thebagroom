@@ -94,7 +94,7 @@
       const text = brand.textContent.trim() || 'THE BAG ROOM';
       brand.textContent = '';
       const link = document.createElement('a');
-      link.href = '/index.html';
+      link.href = '/';
       link.textContent = text;
       link.setAttribute('aria-label', 'The Bag Room — página inicial');
       brand.appendChild(link);
@@ -130,7 +130,7 @@
       }
       const inner = mobileMenu.querySelector('.menu-mobile-inner');
       if (inner) {
-        const primary = [['/index.html', 'Início'], ...NAV];
+        const primary = [['/', 'Início'], ...NAV];
         const SETA = '<svg class="tbr-dr-arrow" width="18" height="10" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>';
         const MAISONS = [['Chanel', 'Chanel'], ['Dior', 'Dior'], ['Hermès', 'Herm%C3%A8s'], ['Louis Vuitton', 'Louis%20Vuitton'], ['Gucci', 'Gucci'], ['Bvlgari', 'Bvlgari'], ['Fendi', 'Fendi'], ['Dolce & Gabbana', 'Dolce%20Gabbana'], ['Kate Spade', 'Kate%20Spade']];
         const ICON_WA = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.8A8 8 0 1 1 8 19z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
@@ -149,10 +149,10 @@
       }
     }
 
-    const activePath = path.endsWith('/') ? '/index.html' : path;
+    const activePath = /\/index\.html$/i.test(path) ? '/' : path;
     document.querySelectorAll('.site-header a, .tbr-drawer a').forEach((link) => {
       try {
-        const linkPath = new URL(link.href, location.href).pathname.toLowerCase();
+        let linkPath = new URL(link.href, location.href).pathname.toLowerCase(); if (linkPath === '/index.html') linkPath = '/';
         const inJournal = activePath.startsWith('/universo/') && linkPath === '/universo/universo-do-luxo.html';
         const inRental = activePath.startsWith('/aluguel/') && linkPath === '/aluguel.html';
         if (linkPath === activePath || inJournal || inRental) link.setAttribute('aria-current', 'page');
